@@ -587,8 +587,7 @@
         '<section class="frev" id="frev" aria-label="고객 리뷰"></section>' +
         (revs.length ? '<div class="sec-head" style="margin-top:36px"><div class="tx"><h2>이 시설 상담·답사 이야기</h2></div></div><div class="rev-grid">' + revs.map(U.revCard).join('') + '</div>' + revs.map(function (r) { return revPoints(r, revs.length > 1 ? r.title : ''); }).join('') : '') +
       '</div><div><div class="side-cta"><h3>이 시설, 상담받아 보십시오</h3><p>현재 선택할 수 있는 자리와 정확한 비용, 동행 답사 일정을 안내해 드립니다. 주말 답사도 무료입니다.</p>' +
-        '<a class="btn btn-main btn-block" href="contact.html' + window.CONTACT_QUERY + '">' + I.form + '이 시설로 상담 신청</a>' +
-        '<a class="btn btn-line btn-block" href="' + U.telHref(C.site.phone) + '">' + I.phone + '전화로 바로 묻기 ' + esc(C.site.phone) + '</a>' +
+        '<a class="btn btn-main btn-block" href="' + U.telHref(C.site.phone) + '">' + I.phone + '이 시설로 문의하기</a>' +
         (C.site.kakao ? '<a class="btn btn-kakao btn-block" href="' + esc(C.site.kakao) + '" target="_blank" rel="noopener">' + I.kakao + '카카오톡 상담</a>' : '') +
         '<p class="price-note">※ 사용료·관리비·이용 기간은 시설 공지에 따라 달라집니다. 계약 전에 서면으로 비교해 드립니다.</p></div></div></div></div></section>' +
       (others.length ? '<section class="sec sec-gray"><div class="wrap">' + head('다른 ' + esc(U.SHORT[f.type]) + '도 비교해 보십시오', '', '<a class="more" href="search.html?type=' + f.type + '">찾기·비교 ›</a>') + U.rail(others.map(U.facCard).join('')) + '</div></section>' : '');
@@ -816,7 +815,7 @@
       '<div class="body">' + (/\*\*|__|==/.test(r.body || '') ? U.rich(r.body) : esc(revBrief(r))) + '</div>' + revTags(r) + revPoints(r) +
       (function () { var f2 = U.facility(r.facilityId), ps = U.realPhotos(r); if (!ps.length && f2) ps = (f2.photos || []).slice(0, 3); return ps.length ? '<div class="photos">' + ps.map(function (p) { return U.img(p, r.title + ' 사진'); }).join('') + '</div>' : ''; })() +
       (f && f.visible !== false ? '<a class="linked" href="facility.html?id=' + encodeURIComponent(f.id) + '">' + U.img(U.facPhoto(f), f.name) + '<span><small>진행 시설</small><strong>' + esc(f.name) + '</strong></span><span style="margin-left:auto;color:#767676">›</span></a>' : '') +
-      '</div></div><div style="height:48px"></div>' + U.applySection('같은 고민이 있으시다면\n편하게 전화 주십시오.', r.type);
+      '</div></div><div style="height:48px"></div>' + U.applySection('같은 고민이 있으시다면\n편하게 전화 주십시오.', r.type, '', f && f.visible !== false ? f.id : '');
   };
 
   /* ---------- 상담 신청 (한 페이지 간소 폼: 분야 → 지역 → 이름 → 연락처 → 추가 문의) ---------- */
