@@ -181,6 +181,23 @@ function sanitizeContent(array $c): array {
             $out['articles'][] = ['title' => $title, 'url' => $url, 'image' => cleanPath($a['image'] ?? ''), 'date' => cleanStr($a['date'] ?? '', 10)];
         }
     }
+    /* 화장장 목록 (2026-11-30, 관리자 '화장장' 탭) */
+    if (isset($c['crematoriums']) && is_array($c['crematoriums'])) {
+        $out['crematoriums'] = [];
+        foreach (array_slice($c['crematoriums'], 0, 300) as $x) {
+            if (!is_array($x)) continue;
+            $name = cleanStr($x['name'] ?? '', 80);
+            if ($name === '') continue;
+            $id = (string)($x['id'] ?? '');
+            if (!preg_match('/^[a-zA-Z0-9_-]{1,40}$/', $id)) $id = 'c-' . bin2hex(random_bytes(4));
+            $o = ['id' => $id, 'sido' => cleanStr($x['sido'] ?? '', 20), 'sigungu' => cleanStr($x['sigungu'] ?? '', 40), 'name' => $name,
+                'addr' => cleanStr($x['addr'] ?? '', 200), 'tel' => cleanStr($x['tel'] ?? '', 30), 'pub' => (($x['pub'] ?? '') === '사설') ? '사설' : '공설'];
+            $lat = is_numeric($x['lat'] ?? null) ? (float)$x['lat'] : 0.0;
+            $lng = is_numeric($x['lng'] ?? null) ? (float)$x['lng'] : 0.0;
+            if ($lat >= 33 && $lat <= 39 && $lng >= 124 && $lng <= 132) { $o['lat'] = round($lat, 7); $o['lng'] = round($lng, 7); }
+            $out['crematoriums'][] = $o;
+        }
+    }
     /* 공지사항 (2026-11-17) */
     if (isset($c['notices']) && is_array($c['notices'])) {
         $out['notices'] = [];

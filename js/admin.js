@@ -39,12 +39,15 @@
     c.site = Object.assign(c.site, saved.site || {});
     TYPE_KEYS.forEach(function (k) { c.types[k] = Object.assign(c.types[k], (saved.types || {})[k] || {}); });
     ['facilities', 'reviews', 'faqs', 'articles', 'notices'].forEach(function (k) { if (Array.isArray(saved[k])) c[k] = saved[k]; if (!Array.isArray(c[k])) c[k] = []; });
+    if (Array.isArray(saved.crematoriums) && saved.crematoriums.length) c.crematoriums = saved.crematoriums;   /* 없으면 화장장 탭을 열 때 data/crematoriums.json 에서 불러옴 */
     return c;
   }
   function payload() {
     var c = state.content, types = {};
     TYPE_KEYS.forEach(function (k) { var t = clone(c.types[k]); delete t.name; delete t.path; types[k] = t; });
-    return { site: c.site, types: types, facilities: c.facilities, reviews: c.reviews, faqs: c.faqs, articles: c.articles, notices: c.notices };
+    var out = { site: c.site, types: types, facilities: c.facilities, reviews: c.reviews, faqs: c.faqs, articles: c.articles, notices: c.notices };
+    if (Array.isArray(c.crematoriums)) out.crematoriums = c.crematoriums;
+    return out;
   }
   function setDirty(v) {
     state.dirty = v;
@@ -339,6 +342,72 @@
   }
 
   /* ---------- 탭: 공지사항 (2026-11-17) ---------- */
+  /* ---------- 탭: 화장장 (2026-11-30) — 화장장 예약 안내 페이지의 전국 화장시설 목록 ---------- */
+  var CREM_SIDO = ['서울', '부산', '대구', '인천', '전남광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '경북', '경남', '제주'];
+  function renderCrem() {
+    var c = state.content;
+    if (!Array.isArray(c.crematoriums)) {
+      view.innerHTML = '<h2>화장장</h2><div class="empty">목록을 불러오는 중입니다…</div>';
+      fetch('data/crematoriums.json?t=' + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+        c.crematoriums = (d.items || []).map(function (x) { x = clone(x); x.id = x.id || uid('c'); return x; });
+        renderCrem();
+      }).catch(function () { c.crematoriums = []; renderCrem(); });
+      return;
+    }
+    var all = c.crematoriums, sv = state.cremSido || '', kw = (state.cremQ || '').trim();
+    var list = all.filter(function (x) { return (!sv || x.sido === sv) && (!kw || (x.name + ' ' + x.sigungu + ' ' + x.addr).indexOf(kw) >= 0); });
+    var sidos = CREM_SIDO.filter(function (s) { return all.some(function (x) { return x.sido === s; }); });
+    all.forEach(function (x) { if (x.sido && sidos.indexOf(x.sido) < 0) sidos.push(x.sido); });
+    view.innerHTML = '<h2>화장장</h2><p class="help">"화장장 예약 안내" 페이지의 전국 화장시설 목록입니다. 추가·수정·삭제하면 바로 사이트에 반영됩니다. (처음 목록은 e하늘 장사정보시스템 기준 ' + all.length + '곳)</p>' +
+      '<div class="bar"><div class="chips" id="cr-chips"><button class="chip' + (!sv ? ' on' : '') + '" data-s="">전체 ' + all.length + '</button>' +
+      sidos.map(function (s) { return '<button class="chip' + (sv === s ? ' on' : '') + '" data-s="' + esc(s) + '">' + esc(s) + ' ' + all.filter(function (x) { return x.sido === s; }).length + '</button>'; }).join('') +
+      '</div><span style="flex:1"></span><button class="btn pri" id="cr-add">＋ 화장장 추가</button></div>' +
+      '<div class="bar"><input type="search" id="cr-q" placeholder="시설명·시군구·주소로 찾기" value="' + esc(kw) + '" style="flex:1"></div>' +
+      '<div class="list">' + (list.length ? list.map(function (x) {
+        return '<div class="item"><div class="tx"><b>' + esc(x.name || '(이름 없음)') + '</b><small>' + esc([x.sido, x.sigungu].filter(Boolean).join(' ')) + (x.pub ? ' · ' + esc(x.pub) : '') + (x.tel ? ' · ' + esc(x.tel) : '') + '<br>' + esc(x.addr || '') + '</small></div>' +
+          '<button class="btn sm" data-edit="' + esc(x.id) + '">수정</button></div>';
+      }).join('') : '<div class="empty">조건에 맞는 화장장이 없습니다.</div>') + '</div>';
+    $('cr-chips').onclick = function (e) { var b = e.target.closest('.chip'); if (b) { state.cremSido = b.dataset.s; renderCrem(); } };
+    var q = $('cr-q'); q.oninput = function () { state.cremQ = q.value; var pos = q.selectionStart; renderCrem(); var q2 = $('cr-q'); q2.focus(); q2.setSelectionRange(pos, pos); };
+    $('cr-add').onclick = function () { editCrem(null); };
+    view.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { editCrem(b.dataset.edit); }; });
+  }
+  function editCrem(id) {
+    var c = state.content;
+    var orig = id ? c.crematoriums.filter(function (x) { return x.id === id; })[0] : null;
+    var x = orig ? clone(orig) : { id: uid('c'), sido: state.cremSido || '', sigungu: '', name: '', addr: '', tel: '', pub: '공설' };
+    var sidoOpts = CREM_SIDO.slice(); if (x.sido && sidoOpts.indexOf(x.sido) < 0) sidoOpts.push(x.sido);
+    var html =
+      '<div class="f"><label>시설명 *</label><input type="text" name="name" maxlength="60" value="' + esc(x.name) + '" placeholder="예: 서울추모공원"></div>' +
+      '<div class="row2"><div class="f"><label>시·도 *</label><select name="sido"><option value="">선택해 주세요</option>' + sidoOpts.map(function (s) { return '<option' + (s === x.sido ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="f"><label>시·군·구</label><input type="text" name="sigungu" maxlength="30" value="' + esc(x.sigungu) + '" placeholder="예: 서초구 / 고양시 덕양구"></div></div>' +
+      '<div class="f"><label>주소</label><input type="text" name="addr" maxlength="150" value="' + esc(x.addr) + '" placeholder="도로명 주소"></div>' +
+      '<div class="row2"><div class="f"><label>전화번호</label><input type="text" name="tel" maxlength="20" value="' + esc(x.tel) + '" placeholder="02-000-0000"></div>' +
+      '<div class="f"><label>운영</label><select name="pub">' + ['공설', '사설'].map(function (s) { return '<option' + (s === x.pub ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div></div>' +
+      '<p class="help">홈페이지 카드에는 시설명·시도·시군구·주소와 "상담하기" 버튼이 나옵니다.</p>';
+    openPanel(orig ? '화장장 수정' : '화장장 추가', html, function () {}, {
+      okLabel: '저장하고 사이트에 반영',
+      ok: function (close) {
+        var p = document.querySelector('.panel');
+        ['name', 'sido', 'sigungu', 'addr', 'tel', 'pub'].forEach(function (k) { x[k] = val(p, k); });
+        if (!x.name) { toast('시설명을 입력해 주세요.', true); return; }
+        if (!x.sido) { toast('시·도를 골라 주세요.', true); return; }
+        var prev = clone(c.crematoriums);
+        if (orig) c.crematoriums[c.crematoriums.indexOf(orig)] = x;
+        else {   /* 같은 시·도 마지막 다음에 넣음 */
+          var at = -1; c.crematoriums.forEach(function (y, i) { if (y.sido === x.sido) at = i; });
+          if (at < 0) c.crematoriums.push(x); else c.crematoriums.splice(at + 1, 0, x);
+        }
+        save().then(function (ok) { if (ok) { close(); renderCrem(); } else c.crematoriums = prev; });
+      },
+      del: orig ? function (close) {
+        var prev = clone(c.crematoriums);
+        c.crematoriums.splice(c.crematoriums.indexOf(orig), 1);
+        save().then(function (ok) { if (ok) { close(); renderCrem(); } else c.crematoriums = prev; });
+      } : null
+    });
+  }
+
   function renderNotices() {
     var c = state.content;
     var list = c.notices.slice().sort(function (a, b) { return (!!b.pinned - !!a.pinned) || String(b.date).localeCompare(String(a.date)); });
@@ -555,7 +624,7 @@
   }
 
   /* ---------- 화면 전환 ---------- */
-  var RENDER = { inbox: renderInbox, facilities: renderFacilities, facreviews: renderFacReviews, reviews: renderReviews, notices: renderNotices, types: renderTypes, site: renderSite, settings: renderSettings };
+  var RENDER = { inbox: renderInbox, facilities: renderFacilities, facreviews: renderFacReviews, reviews: renderReviews, notices: renderNotices, crem: renderCrem, types: renderTypes, site: renderSite, settings: renderSettings };
   function go(tab) {
     state.tab = tab;
     document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === tab); });

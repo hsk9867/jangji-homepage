@@ -506,7 +506,9 @@
           '<div class="acts"><a class="btn btn-gold btn-sm" href="' + U.telHref(S.phone) + '">상담하기</a></div></article>';
       }).join('') : '<div class="empty">조건에 맞는 화장시설이 없습니다.</div>';
     }
-    fetch('data/crematoriums.json?t=' + Math.floor(Date.now() / 3600000)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+    var saved = (window.SITE_CONTENT || {}).crematoriums;   /* 관리자 '화장장' 탭에서 저장한 목록이 우선 */
+    (Array.isArray(saved) && saved.length ? Promise.resolve({ items: saved, asOf: String((window.SITE_CONTENT || {}).savedAt || '').slice(0, 10) }) :
+      fetch('data/crematoriums.json?t=' + Math.floor(Date.now() / 3600000)).then(function (r) { if (!r.ok) throw 0; return r.json(); })).then(function (d) {
       data = d.items || [];
       var sidos = []; data.forEach(function (r) { if (sidos.indexOf(r.sido) < 0) sidos.push(r.sido); });
       sido.innerHTML = '<option value="">시·도 전체</option>' + sidos.map(function (s0) { return '<option value="' + esc(s0) + '">' + esc(s0) + '</option>'; }).join('');
