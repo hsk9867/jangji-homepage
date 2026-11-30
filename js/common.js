@@ -320,7 +320,7 @@
       (s.kakao ? '<a href="' + esc(s.kakao) + '" target="_blank" rel="noopener" aria-label="카카오톡 채널">' + ICON.kakao + '</a>' : '') +
       (s.blogUrl ? '<a href="' + esc(s.blogUrl) + '" target="_blank" rel="noopener" aria-label="네이버 블로그">' + ICON.nblog + '</a>' : '') +
       '<a href="facilities.html" aria-label="답사 시설">' + ICON.pin + '</a>' +
-      '<a href="http://baewoong.co.kr" target="_blank" rel="noopener" aria-label="기존 홈페이지">' + ICON.globe + '</a></div></div></div>';
+      '<a href="https://baewoong.co.kr" target="_blank" rel="noopener" aria-label="기존 홈페이지">' + ICON.globe + '</a></div></div></div>';
     shell.appendChild(ft);
 
     /* 하단 탭바 (앱 메뉴): 홈 · 장지 비교 · 장례지원금(가운데) · 상담 신청 · 메뉴 — 2026-11-12 전화 상담과 자리 바꿈(전화는 플로팅으로) */

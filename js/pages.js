@@ -7,7 +7,7 @@
   var S = C.site;
   /* 2026-11-30 SEO: 페이지 html 에 검색용 제목(canonical 있는 페이지)이 있으면 그대로 두고, ?id= 상세만 제목을 바꿈 */
   function setTitle(t) { if (document.querySelector('link[rel="canonical"]')) return; document.title = t ? t + ' | ' + C.site.name : C.site.name + ' | ' + C.site.slogan; }
-  var SITE_URL = 'http://baewoong.co.kr/';   /* https 가 열리면 바꿈 (dev/seo-build.js 의 SITE 와 같게) */
+  var SITE_URL = 'https://baewoong.co.kr/';   /* 2026-11-30 SSL 적용 (dev/seo-build.js 의 SITE 와 같게) */
   function absUrl(p) { return /^https?:/.test(p || '') ? p : SITE_URL + String(p || '').replace(/^\.?\//, ''); }
   function seoMeta(o) {   /* 상세 페이지: 설명·대표 주소·미리보기 정보를 내용에 맞게 */
     function meta(sel, attr, val) { var m = document.head.querySelector(sel); if (!m) { m = document.createElement(sel.indexOf('link') === 0 ? 'link' : 'meta'); var kv = sel.match(/\[(\w+(?::\w+)?)="([^"]+)"\]/); m.setAttribute(kv[1], kv[2]); document.head.appendChild(m); } m.setAttribute(attr, val); }

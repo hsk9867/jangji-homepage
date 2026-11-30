@@ -1,0 +1,8 @@
+# 2026-11-30 SSL 적용: http·www 로 들어와도 https://baewoong.co.kr 로 영구 이동(301)
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^(.*)$ https://baewoong.co.kr/$1 [R=301,L]
+</IfModule>

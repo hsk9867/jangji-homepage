@@ -10,7 +10,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
-const SITE = 'http://baewoong.co.kr/';   /* https 가 열리면 https:// 로 바꾸고 다시 실행 */
+const SITE = 'https://baewoong.co.kr/';   /* 2026-11-30 SSL 적용 */
 const OG_IMAGE = SITE + 'img/og-a2.jpg';
 
 global.window = {};

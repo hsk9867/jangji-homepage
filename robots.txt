@@ -67,4 +67,4 @@ Allow: /
 Disallow: /admin
 Disallow: /admin.html
 
-Sitemap: http://baewoong.co.kr/sitemap.xml
+Sitemap: https://baewoong.co.kr/sitemap.xml
