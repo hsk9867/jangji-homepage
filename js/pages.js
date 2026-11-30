@@ -618,6 +618,8 @@
         '<dl class="info mt16">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + (r[0] === '사용료' ? r[1] : esc(r[1])) + '</dd></div>'; }).join('') + '</dl>' +
         (pi.length > 1 || (pi[0] || {}).label !== '기본' && pi.length ? '<details class="ptable"><summary><h3>가격 정보 <small>' + pi.length + '건</small></h3><span class="more">더보기 <i aria-hidden="true">›</i></span></summary><ul>' + pi.map(function (x) { return '<li><span>' + esc(x.label) + '</span><b>' + esc(x.price) + '</b></li>'; }).join('') + '</ul><p>안치 위치·층·조건에 따라 달라질 수 있어 상담 때 최신 가격으로 다시 확인해 드립니다.</p></details>' : '') +
         '<div class="map-links"><a class="ask" href="contact.html' + window.CONTACT_QUERY + '">' + I.form + '시설 문의하기</a><button type="button" class="share" id="fshare">' + I.share + '가족에게 공유하기</button>' + (f.blogUrl ? '<a href="' + esc(f.blogUrl) + '" target="_blank" rel="noopener">답사 후기</a>' : '') + '</div>' +
+        /* 2026-11-30 고객 요청: 답사 후기 아래 '비슷한 장지 보기' — 같은 유형 다른 시설 목록(아래 섹션)으로 이동 */
+        '<a class="similar-btn" href="' + (others.length ? '#similar' : 'search.html?type=' + f.type) + '">비슷한 ' + esc(U.SHORT[f.type]) + ' 보기 <i aria-hidden="true">›</i></a>' +
         (f.comment ? '<div class="comment"><strong>' + (f.featured ? '배웅 답사 메모' : '시설 안내') + '</strong>' + U.rich(f.comment) + '</div>' : '') + facPoints(f) +
         (f.lat && f.lng ? '<section class="floc" aria-label="위치 정보"><h3>위치 정보</h3><p class="addr">' + esc(f.address || '') + '</p><div id="fmap" class="fmap"></div><a class="more" href="https://map.naver.com/p/search/' + q + '" target="_blank" rel="noopener">네이버 지도에서 크게 보기</a></section>' : '') +
         '<section class="frev" id="frev" aria-label="고객 리뷰"></section>' +
@@ -626,7 +628,7 @@
         '<a class="btn btn-main btn-block" href="' + U.telHref(C.site.phone) + '">' + I.phone + '이 시설로 문의하기</a>' +
         (C.site.kakao ? '<a class="btn btn-kakao btn-block" href="' + esc(C.site.kakao) + '" target="_blank" rel="noopener">' + I.kakao + '카카오톡 상담</a>' : '') +
         '<p class="price-note">※ 사용료·관리비·이용 기간은 시설 공지에 따라 달라집니다. 계약 전에 서면으로 비교해 드립니다.</p></div></div></div></div></section>' +
-      (others.length ? '<section class="sec sec-gray"><div class="wrap">' + head('다른 ' + esc(U.SHORT[f.type]) + '도 비교해 보십시오', '', '<a class="more" href="search.html?type=' + f.type + '">찾기·비교 ›</a>') + U.rail(others.map(U.facCard).join('')) + '</div></section>' : '');
+      (others.length ? '<section class="sec sec-gray" id="similar"><div class="wrap">' + head('다른 ' + esc(U.SHORT[f.type]) + '도 비교해 보십시오', '', '<a class="more" href="search.html?type=' + f.type + '">찾기·비교 ›</a>') + U.rail(others.map(U.facCard).join('')) + '</div></section>' : '');
 
     var track = document.getElementById('track'), num = document.getElementById('num');
     if (num) {

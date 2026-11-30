@@ -1286,3 +1286,9 @@ mark.hl { background: linear-gradient(180deg, transparent 56%, rgba(214, 186, 11
 .seo-fallback { max-width: 960px; margin: 0 auto; padding: 24px 20px 48px; line-height: 1.7; }
 .seo-fallback nav ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
 html.js .seo-fallback { display: none; }
+/* 2026-11-30 시설 상세: 답사 후기 아래 '비슷한 장지 보기' */
+.similar-btn { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; padding: 13px 12px; border-radius: 10px; background: #F4EAD2; color: #5A4215; font-weight: 700; font-size: var(--fs-sm); text-decoration: none; }
+.similar-btn i { font-style: normal; font-size: 18px; line-height: 1; }
+.similar-btn:hover { background: #EADCB9; }
+html { scroll-behavior: smooth; }
+#similar { scroll-margin-top: 70px; }
