@@ -423,7 +423,7 @@
       });
     }
     function card(f) {
-      var ph = (f.photos || [])[0], on = picked.indexOf(f.id) >= 0;
+      var ph = U.facPhoto(f), on = picked.indexOf(f.id) >= 0;
       return '<article class="fc' + (on ? ' on' : '') + '" data-id="' + esc(f.id) + '"><a class="ph" href="' + U.facUrl(f.id) + '">' + (ph ? U.img(ph, f.name) : '') + ((f.tags || []).indexOf('신축') >= 0 ? '<span class="bdg new">신축</span>' : f.featured ? '<span class="bdg">배웅 추천</span>' : '') + '</a>' +
         '<div class="bd"><a class="nm" href="' + U.facUrl(f.id) + '">' + esc(f.name) + '</a><div class="ar">' + esc(f.area) + (f.operator ? ' · ' + esc(f.operator) : '') + '</div>' +
         '<div class="pr">' + (f.price ? '<small>최저</small> ' + esc(f.price) : '상담 시 안내') + '</div>' + U.kwChips(U.kwOf(f), 3) +
@@ -440,7 +440,7 @@
     }
     function compare() {
       var fs = picked.map(U.facility).filter(Boolean); if (!fs.length) return;
-      var rows = [['사진', function (f) { var p = (f.photos || [])[0]; return p ? U.img(p, f.name) : ''; }], ['시설명', function (f) { return '<b>' + esc(f.name) + '</b>' + (f.featured ? '<span class="bdg2">배웅 추천</span>' : ''); }], ['지역', function (f) { return esc(f.area); }], ['주소', function (f) { return esc(f.address || '-'); }], ['운영', function (f) { return esc(f.operator || '-'); }], ['사용료', function (f) { return esc(f.price || '상담 시 안내'); }], ['특징', function (f) { return (f.tags || []).map(function (x) { return '<span class="t">' + esc(x) + '</span>'; }).join('') || '-'; }], ['배웅 한줄평', function (f) { return esc(f.comment || '-'); }], ['', function (f) { return '<a class="btn btn-main btn-sm btn-block" href="contact.html?type=' + esc(k) + '&facility=' + esc(f.id) + '">상담 신청</a><a class="btn btn-line btn-sm btn-block mt8" href="' + U.facUrl(f.id) + '">상세 보기</a>'; }]];
+      var rows = [['사진', function (f) { return U.img(U.facPhoto(f), f.name); }], ['시설명', function (f) { return '<b>' + esc(f.name) + '</b>' + (f.featured ? '<span class="bdg2">배웅 추천</span>' : ''); }], ['지역', function (f) { return esc(f.area); }], ['주소', function (f) { return esc(f.address || '-'); }], ['운영', function (f) { return esc(f.operator || '-'); }], ['사용료', function (f) { return esc(f.price || '상담 시 안내'); }], ['특징', function (f) { return (f.tags || []).map(function (x) { return '<span class="t">' + esc(x) + '</span>'; }).join('') || '-'; }], ['배웅 한줄평', function (f) { return esc(f.comment || '-'); }], ['', function (f) { return '<a class="btn btn-main btn-sm btn-block" href="contact.html?type=' + esc(k) + '&facility=' + esc(f.id) + '">상담 신청</a><a class="btn btn-line btn-sm btn-block mt8" href="' + U.facUrl(f.id) + '">상세 보기</a>'; }]];
       document.getElementById('cmpWrap').innerHTML = '<table class="cmp"><tbody>' + rows.map(function (r) { return '<tr><th>' + r[0] + '</th>' + fs.map(function (f) { return '<td>' + r[1](f) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table><p class="price-note">※ 사용료·관리비·이용 기간은 시설 공지에 따라 달라지며, 계약 전에 서면으로 다시 비교해 드립니다.</p>';
       var sec = document.getElementById('cmpSec'); sec.hidden = false; sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -680,7 +680,7 @@
     var url = location.href.split('#')[0];
     var text = '[배웅] ' + f.name + (f.area ? ' · ' + f.area : '') + (f.address ? '\n' + f.address : '') + (f.price ? '\n사용료 ' + f.price : '');
     var done = function () { U.toast('링크를 복사했습니다. 가족에게 붙여 넣어 보내 주십시오.'); };
-    kakaoShare(f, url, (f.photos || [])[0], function () {
+    kakaoShare(f, url, U.facPhoto(f), function () {
       if (navigator.share) navigator.share({ title: f.name + ' | 배웅', text: text, url: url }).catch(function (e) { if (e && e.name !== 'AbortError') copy(); });
       else copy();
     });
