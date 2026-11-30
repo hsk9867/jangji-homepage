@@ -692,7 +692,7 @@
       ta.dataset.rt = '1';
       var d = document.createElement('div');
       d.className = 'rt-bar';
-      d.innerHTML = '<button type="button" data-m="b" title="굵게"><b>B</b> 굵게</button><button type="button" data-m="u" title="밑줄"><u>U</u> 밑줄</button>' +
+      d.innerHTML = '<button type="button" data-m="b" title="굵게"><b>B</b> 굵게</button><button type="button" data-m="u" title="형광펜 밑줄"><span class="hlu">가</span> 형광펜 밑줄</button>' +
         '<button type="button" data-m="d" title="진한 글씨"><span class="dk">가</span> 진하게</button><button type="button" data-m="x" title="고른 부분의 꾸미기 지우기">지우기</button>' +
         '<span class="rt-tip">글자를 드래그로 고른 뒤 누르세요</span>';
       ta.parentNode.insertBefore(d, ta);

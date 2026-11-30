@@ -1324,3 +1324,5 @@ html { scroll-behavior: smooth; }
 .contact-box .tel svg, .apply-box .contact-box .tel svg, .apply .contact-box .tel svg { width: 22px; height: 22px; margin: 0; padding: 0; background: none; border-radius: 0; color: #fff; fill: none; stroke: #fff; }
 .contact-box .tel::after, .apply .contact-box .tel::after { display: none; }
 .contact-box .tel:hover, .apply .contact-box .tel:hover { background: rgba(255, 255, 255, .08); box-shadow: none; transform: none; color: #fff; }
+/* 2026-11-30 고객 요청: '밑줄' 꾸미기는 검정 밑줄 대신 금색 형광펜 밑줄(굵게) — 메인 후기 카드 형광펜과 같은 모양 */
+.rt-u { text-decoration: none; font-weight: 700; background: linear-gradient(180deg, transparent 56%, rgba(214, 186, 112, .48) 56%, rgba(214, 186, 112, .48) 92%, transparent 92%); padding: 0 1px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
