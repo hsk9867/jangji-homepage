@@ -16,7 +16,7 @@
     if (o.url) { meta('link[rel="canonical"]', 'href', o.url); meta('meta[property="og:url"]', 'content', o.url); }
     if (o.image) meta('meta[property="og:image"]', 'content', absUrl(o.image));
   }
-  function ld(obj) { var sc = document.createElement('script'); sc.type = 'application/ld+json'; sc.textContent = JSON.stringify(obj); document.head.appendChild(sc); }
+  function ld(obj) { if (document.querySelector('script[type="application/ld+json"][data-static]')) return; var sc = document.createElement('script'); sc.type = 'application/ld+json'; sc.textContent = JSON.stringify(obj); document.head.appendChild(sc); }
   function crumbs(list) { return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(function (x, i) { return { '@type': 'ListItem', position: i + 1, name: x[0], item: absUrl(x[1]) }; }) }; }
   function faqLd(faqs) { faqs = (faqs || []).filter(function (f) { return f.q && f.a; }); return faqs.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(function (f) { return { '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: U.plain(f.a) } }; }) } : null; }
   function list(a) { return (a || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join(''); }
@@ -424,8 +424,8 @@
     }
     function card(f) {
       var ph = (f.photos || [])[0], on = picked.indexOf(f.id) >= 0;
-      return '<article class="fc' + (on ? ' on' : '') + '" data-id="' + esc(f.id) + '"><a class="ph" href="facility.html?id=' + esc(f.id) + '">' + (ph ? U.img(ph, f.name) : '') + ((f.tags || []).indexOf('신축') >= 0 ? '<span class="bdg new">신축</span>' : f.featured ? '<span class="bdg">배웅 추천</span>' : '') + '</a>' +
-        '<div class="bd"><a class="nm" href="facility.html?id=' + esc(f.id) + '">' + esc(f.name) + '</a><div class="ar">' + esc(f.area) + (f.operator ? ' · ' + esc(f.operator) : '') + '</div>' +
+      return '<article class="fc' + (on ? ' on' : '') + '" data-id="' + esc(f.id) + '"><a class="ph" href="' + U.facUrl(f.id) + '">' + (ph ? U.img(ph, f.name) : '') + ((f.tags || []).indexOf('신축') >= 0 ? '<span class="bdg new">신축</span>' : f.featured ? '<span class="bdg">배웅 추천</span>' : '') + '</a>' +
+        '<div class="bd"><a class="nm" href="' + U.facUrl(f.id) + '">' + esc(f.name) + '</a><div class="ar">' + esc(f.area) + (f.operator ? ' · ' + esc(f.operator) : '') + '</div>' +
         '<div class="pr">' + (f.price ? '<small>최저</small> ' + esc(f.price) : '상담 시 안내') + '</div>' + U.kwChips(U.kwOf(f), 3) +
         '<div class="acts"><button type="button" class="btn btn-line btn-sm cmp">' + (on ? '비교함에서 빼기' : '비교 담기') + '</button><a class="btn btn-main btn-sm" href="contact.html?type=' + esc(k) + '&facility=' + esc(f.id) + '">상담 신청</a></div></div></article>';
     }
@@ -440,7 +440,7 @@
     }
     function compare() {
       var fs = picked.map(U.facility).filter(Boolean); if (!fs.length) return;
-      var rows = [['사진', function (f) { var p = (f.photos || [])[0]; return p ? U.img(p, f.name) : ''; }], ['시설명', function (f) { return '<b>' + esc(f.name) + '</b>' + (f.featured ? '<span class="bdg2">배웅 추천</span>' : ''); }], ['지역', function (f) { return esc(f.area); }], ['주소', function (f) { return esc(f.address || '-'); }], ['운영', function (f) { return esc(f.operator || '-'); }], ['사용료', function (f) { return esc(f.price || '상담 시 안내'); }], ['특징', function (f) { return (f.tags || []).map(function (x) { return '<span class="t">' + esc(x) + '</span>'; }).join('') || '-'; }], ['배웅 한줄평', function (f) { return esc(f.comment || '-'); }], ['', function (f) { return '<a class="btn btn-main btn-sm btn-block" href="contact.html?type=' + esc(k) + '&facility=' + esc(f.id) + '">상담 신청</a><a class="btn btn-line btn-sm btn-block mt8" href="facility.html?id=' + esc(f.id) + '">상세 보기</a>'; }]];
+      var rows = [['사진', function (f) { var p = (f.photos || [])[0]; return p ? U.img(p, f.name) : ''; }], ['시설명', function (f) { return '<b>' + esc(f.name) + '</b>' + (f.featured ? '<span class="bdg2">배웅 추천</span>' : ''); }], ['지역', function (f) { return esc(f.area); }], ['주소', function (f) { return esc(f.address || '-'); }], ['운영', function (f) { return esc(f.operator || '-'); }], ['사용료', function (f) { return esc(f.price || '상담 시 안내'); }], ['특징', function (f) { return (f.tags || []).map(function (x) { return '<span class="t">' + esc(x) + '</span>'; }).join('') || '-'; }], ['배웅 한줄평', function (f) { return esc(f.comment || '-'); }], ['', function (f) { return '<a class="btn btn-main btn-sm btn-block" href="contact.html?type=' + esc(k) + '&facility=' + esc(f.id) + '">상담 신청</a><a class="btn btn-line btn-sm btn-block mt8" href="' + U.facUrl(f.id) + '">상세 보기</a>'; }]];
       document.getElementById('cmpWrap').innerHTML = '<table class="cmp"><tbody>' + rows.map(function (r) { return '<tr><th>' + r[0] + '</th>' + fs.map(function (f) { return '<td>' + r[1](f) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table><p class="price-note">※ 사용료·관리비·이용 기간은 시설 공지에 따라 달라지며, 계약 전에 서면으로 다시 비교해 드립니다.</p>';
       var sec = document.getElementById('cmpSec'); sec.hidden = false; sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -585,12 +585,13 @@
 
   /* ---------- 시설 상세 ---------- */
   P.facility = function (el) {
-    var f = U.facility(U.qs('id'));
+    var f = U.facility(window.FAC_ID || U.qs('id'));
     if (!f || f.visible === false) { el.innerHTML = '<div class="wrap sec"><div class="empty">시설 정보를 찾을 수 없습니다. <a href="facilities.html"><b>답사 시설 보기</b></a></div></div>'; return; }
     var t = U.typeOf(f.type);
-    setTitle(f.name + ' — ' + [f.area, U.SHORT[f.type]].filter(Boolean).join(' ') + (f.price ? ' 가격 ' + f.price : ''));
+    if (!window.FAC_ID) setTitle(f.name + ' — ' + [f.area, U.SHORT[f.type]].filter(Boolean).join(' ') + (f.price ? ' 가격 ' + f.price : ''));
     (function () {
-      var url = SITE_URL + 'facility.html?id=' + encodeURIComponent(f.id);
+      if (window.FAC_ID) return;   /* 정적 시설 페이지: 제목·설명·구조화 데이터가 html 에 이미 있음 */
+      var url = absUrl(U.facUrl(f.id));
       var desc = U.plain([f.name + '(' + [f.area, U.SHORT[f.type]].filter(Boolean).join(' ') + ')', f.price ? '사용료 ' + f.price : '', f.comment].filter(Boolean).join(' · ')).slice(0, 155);
       seoMeta({ title: f.name + ' | ' + C.site.name, desc: desc, url: url, image: (f.photos || [])[0] });
       var o = { '@context': 'https://schema.org', '@type': 'Cemetery', name: f.name, url: url, description: desc, image: (f.photos || []).slice(0, 6).map(absUrl) };
@@ -850,7 +851,7 @@
       '<h1>' + esc(r.title) + '</h1><div class="who">' + esc(r.author || '고객') + ' · ' + U.fmtDate(r.date) + '</div>' +
       '<div class="body">' + (/\*\*|__|==/.test(r.body || '') ? U.rich(r.body) : esc(revBrief(r))) + '</div>' + revTags(r) + revPoints(r) +
       (function () { var f2 = U.facility(r.facilityId), ps = U.realPhotos(r); if (!ps.length && f2) ps = (f2.photos || []).slice(0, 3); return ps.length ? '<div class="photos">' + ps.map(function (p) { return U.img(p, r.title + ' 사진'); }).join('') + '</div>' : ''; })() +
-      (f && f.visible !== false ? '<a class="linked" href="facility.html?id=' + encodeURIComponent(f.id) + '">' + U.img(U.facPhoto(f), f.name) + '<span><small>진행 시설</small><strong>' + esc(f.name) + '</strong></span><span style="margin-left:auto;color:#767676">›</span></a>' : '') +
+      (f && f.visible !== false ? '<a class="linked" href="' + U.facUrl(f.id) + '">' + U.img(U.facPhoto(f), f.name) + '<span><small>진행 시설</small><strong>' + esc(f.name) + '</strong></span><span style="margin-left:auto;color:#767676">›</span></a>' : '') +
       '</div></div><div style="height:48px"></div>' + U.applySection('같은 고민이 있으시다면\n편하게 전화 주십시오.', r.type, '', f && f.visible !== false ? f.id : '');
   };
 
