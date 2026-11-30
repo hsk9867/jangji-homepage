@@ -1313,3 +1313,9 @@ html { scroll-behavior: smooth; }
 /* 2026-11-30 고객 요청: 흰 전화 버튼(어두운 연락 박스) 아이콘은 원 없이 검정 전화기만 / '바로 상담' 박스 문구 줄바꿈 */
 .contact-box .tel svg, .apply-box .contact-box .tel svg, .apply .contact-box .tel svg { width: 26px; height: 26px; padding: 0; border-radius: 0; background: none; color: #1b1b1f; margin-left: 8px; }
 .call-box small { display: block; }
+/* 2026-11-30 고객 요청: 플로팅 버튼 — 전화는 검정, 카톡은 눈에 덜 띄게(흰 바탕·회색 말풍선) */
+.fabs .fab.tel { background: #1b1b1f; color: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, .24); }
+.fabs .fab.tel svg { fill: #fff; stroke: #fff; }
+.fabs .fab.kakao { background: #fff; border: 1px solid #E2E2DF; box-shadow: 0 2px 8px rgba(0, 0, 0, .08); }
+.fabs .fab.kakao .kb { background: #8A8A8F; color: #fff; }
+.fabs .fab.kakao .kb::after { background: #8A8A8F; }
