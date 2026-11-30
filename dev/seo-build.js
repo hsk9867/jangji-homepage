@@ -197,7 +197,7 @@ for (const f of facilities) {
   const body = '<h1>' + esc(f.name) + '</h1><p>' + esc(area) + (f.price ? ' · 최저 ' + esc(f.price) : '') + '</p>' +
     '<dl>' + rows.map((r) => '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' +
     ((f.priceItems || []).length ? '<h2>가격 정보</h2><table><tbody>' + f.priceItems.map((p) => '<tr><th>' + esc(p.label) + '</th><td>' + esc(p.price) + '</td></tr>').join('') + '</tbody></table>' : '') +
-    (f.comment ? '<h2>배웅 답사 메모</h2><p>' + esc(plain(f.comment)) + '</p>' : '') +
+    (f.comment ? '<h2>' + ((f.photos || []).length || f.blogUrl ? '배웅 답사 메모' : '시설 안내') + '</h2><p>' + esc(plain(f.comment)) + '</p>' : '') +
     ((f.tags || []).length ? '<p>' + f.tags.map((x) => '#' + esc(x)).join(' ') + '</p>' : '') +
     (revsOf(f).length ? '<h2>이 시설 상담·답사 이야기</h2><ul>' + revsOf(f).map(revLi).join('') + '</ul>' : '') +
     '<h2>같은 유형의 다른 시설</h2><ul>' + facsOf(f.type).filter((x) => x.id !== f.id).map(facLi).join('') + '</ul>';
