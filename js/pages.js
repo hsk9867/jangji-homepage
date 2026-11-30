@@ -5,7 +5,20 @@
   var U = window.U, C = window.C, I = U.ICON, LI = U.LI, esc = U.esc, nl = U.nl;
   var P = {};
   var S = C.site;
-  function setTitle(t) { document.title = t ? t + ' | ' + C.site.name : C.site.name + ' | ' + C.site.slogan; }
+  /* 2026-11-30 SEO: 페이지 html 에 검색용 제목(canonical 있는 페이지)이 있으면 그대로 두고, ?id= 상세만 제목을 바꿈 */
+  function setTitle(t) { if (document.querySelector('link[rel="canonical"]')) return; document.title = t ? t + ' | ' + C.site.name : C.site.name + ' | ' + C.site.slogan; }
+  var SITE_URL = 'http://baewoong.co.kr/';   /* https 가 열리면 바꿈 (dev/seo-build.js 의 SITE 와 같게) */
+  function absUrl(p) { return /^https?:/.test(p || '') ? p : SITE_URL + String(p || '').replace(/^\.?\//, ''); }
+  function seoMeta(o) {   /* 상세 페이지: 설명·대표 주소·미리보기 정보를 내용에 맞게 */
+    function meta(sel, attr, val) { var m = document.head.querySelector(sel); if (!m) { m = document.createElement(sel.indexOf('link') === 0 ? 'link' : 'meta'); var kv = sel.match(/\[(\w+(?::\w+)?)="([^"]+)"\]/); m.setAttribute(kv[1], kv[2]); document.head.appendChild(m); } m.setAttribute(attr, val); }
+    if (o.desc) { meta('meta[name="description"]', 'content', o.desc); meta('meta[property="og:description"]', 'content', o.desc); }
+    if (o.title) meta('meta[property="og:title"]', 'content', o.title);
+    if (o.url) { meta('link[rel="canonical"]', 'href', o.url); meta('meta[property="og:url"]', 'content', o.url); }
+    if (o.image) meta('meta[property="og:image"]', 'content', absUrl(o.image));
+  }
+  function ld(obj) { var sc = document.createElement('script'); sc.type = 'application/ld+json'; sc.textContent = JSON.stringify(obj); document.head.appendChild(sc); }
+  function crumbs(list) { return { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(function (x, i) { return { '@type': 'ListItem', position: i + 1, name: x[0], item: absUrl(x[1]) }; }) }; }
+  function faqLd(faqs) { faqs = (faqs || []).filter(function (f) { return f.q && f.a; }); return faqs.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(function (f) { return { '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: U.plain(f.a) } }; }) } : null; }
   function list(a) { return (a || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join(''); }
   var TYPE_ICON = { sumok: I.tree, napgol: I.house, maejang: I.hill };
   var SEARCH_TYPES = [['sumok', '수목장'], ['napgol', '봉안당'], ['maejang', '매장묘']];
@@ -165,6 +178,15 @@
     return a.length ? a : STATS;
   }
   P.home = function (el) {
+    (function () {
+      var st = C.site;
+      ld({ '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': SITE_URL + '#business', name: st.bizName || st.name, alternateName: st.name, description: '수목장·봉안당(납골당)·공원묘지 분양 상담, 파묘·이장, 화장장 예약, 장례지원금 안내와 무료 동행 답사',
+        url: SITE_URL, telephone: st.phone, email: st.email || undefined, image: absUrl('img/og-a2.jpg'), logo: absUrl('img/icon-512.png'), priceRange: '상담 무료',
+        address: st.address ? { '@type': 'PostalAddress', streetAddress: st.address, addressCountry: 'KR' } : undefined, areaServed: ['서울', '경기', '인천', '부산'],
+        openingHours: 'Mo-Su 00:00-23:59', sameAs: [st.blogUrl, st.kakao].filter(Boolean) });
+      ld({ '@context': 'https://schema.org', '@type': 'WebSite', name: st.name, url: SITE_URL });
+      var fq = faqLd(C.faqs); if (fq) ld(fq);
+    })();
     var s = C.site, D = (window.CONTENT_DEFAULT || {}).site || {}, saved = (window.SITE_CONTENT || {}).site || {};
     setTitle('');
 
@@ -315,6 +337,7 @@
   /* ---------- 장지 유형 (수목장·봉안당·공원묘지) ---------- */
   P.type = function (el) {
     var key = document.body.dataset.type, t = U.typeOf(key);
+    ld(crumbs([['배웅', './'], [t.name, t.path]])); var fq0 = faqLd(t.faqs); if (fq0) ld(fq0);
     setTitle(t.name);
     window.CONTACT_QUERY = '?type=' + key;
     var all = U.visibleFacilities(key);
@@ -565,7 +588,17 @@
     var f = U.facility(U.qs('id'));
     if (!f || f.visible === false) { el.innerHTML = '<div class="wrap sec"><div class="empty">시설 정보를 찾을 수 없습니다. <a href="facilities.html"><b>답사 시설 보기</b></a></div></div>'; return; }
     var t = U.typeOf(f.type);
-    setTitle(f.name);
+    setTitle(f.name + ' — ' + [f.area, U.SHORT[f.type]].filter(Boolean).join(' ') + (f.price ? ' 가격 ' + f.price : ''));
+    (function () {
+      var url = SITE_URL + 'facility.html?id=' + encodeURIComponent(f.id);
+      var desc = U.plain([f.name + '(' + [f.area, U.SHORT[f.type]].filter(Boolean).join(' ') + ')', f.price ? '사용료 ' + f.price : '', f.comment].filter(Boolean).join(' · ')).slice(0, 155);
+      seoMeta({ title: f.name + ' | ' + C.site.name, desc: desc, url: url, image: (f.photos || [])[0] });
+      var o = { '@context': 'https://schema.org', '@type': 'Cemetery', name: f.name, url: url, description: desc, image: (f.photos || []).slice(0, 6).map(absUrl) };
+      if (f.address) o.address = { '@type': 'PostalAddress', streetAddress: f.address, addressCountry: 'KR' };
+      if (f.lat && f.lng) o.geo = { '@type': 'GeoCoordinates', latitude: f.lat, longitude: f.lng };
+      ld(o);
+      ld(crumbs([['배웅', './'], [t.name, t.path], [f.name, url]]));
+    })();
     window.CONTACT_QUERY = '?type=' + f.type + '&facility=' + encodeURIComponent(f.id);
     var photos = (f.photos && f.photos.length) ? f.photos : [U.typeImg(f.type)];
     var revs = U.visibleReviews().filter(function (r) { return r.facilityId === f.id; });
@@ -809,6 +842,7 @@
     var r = C.reviews.filter(function (x) { return x.id === U.qs('id'); })[0];
     if (!r || r.visible === false) { el.innerHTML = '<div class="wrap sec"><div class="empty">후기를 찾을 수 없습니다. <a href="reviews.html"><b>후기 목록</b></a></div></div>'; return; }
     setTitle(r.title);
+    seoMeta({ title: r.title + ' | ' + C.site.name, desc: U.plain(r.body).replace(/\s+/g, ' ').slice(0, 155), url: SITE_URL + 'review.html?id=' + encodeURIComponent(r.id), image: (U.realPhotos(r)[0] || '') });
     window.CONTACT_QUERY = '?type=' + r.type;
     var f = U.facility(r.facilityId);
     el.innerHTML = '<div class="wrap" style="padding-top:24px"><div class="article"><a class="back-link" href="reviews.html">‹ 후기 목록</a>' +

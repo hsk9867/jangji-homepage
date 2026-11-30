@@ -1,3 +1,5 @@
 User-agent: *
 Disallow: /admin
 Disallow: /admin.html
+
+Sitemap: http://baewoong.co.kr/sitemap.xml

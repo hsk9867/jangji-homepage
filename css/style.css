@@ -1281,3 +1281,8 @@ mark.hl { background: linear-gradient(180deg, transparent 56%, rgba(214, 186, 11
 .fc .ar { line-height: 1.5; min-height: 3em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .fc .kw { flex-wrap: nowrap; overflow: hidden; min-height: 22px; }
 .fc .kw span { flex: none; }
+
+/* 2026-11-30 SEO: 검색엔진용 기본 본문 (스크립트가 켜지면 숨기고 화면을 새로 그림) */
+.seo-fallback { max-width: 960px; margin: 0 auto; padding: 24px 20px 48px; line-height: 1.7; }
+.seo-fallback nav ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+html.js .seo-fallback { display: none; }
