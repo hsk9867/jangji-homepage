@@ -95,8 +95,19 @@
     return '<div class="rv-pts">' + (head ? '<h3>' + esc(head) + '</h3>' : '') +
       '<div class="pro"><h4>장점</h4>' + li(p[0]) + '</div><div class="con"><h4>주의할 점</h4>' + li(p[1]) + '</div></div>';
   }
+  /* 2026-11-30: 관리자에서 본문을 고친 후기는 미리 써 둔 요약(REV_SUM·REV_BRIEF) 대신 고친 본문을 보여 줌 */
+  function revEdited(r) {
+    var o = ((window.CONTENT_DEFAULT || {}).reviews || []).filter(function (x) { return x.id === r.id; })[0];
+    return !o || String(o.body || '').replace(/\s+/g, ' ').trim() !== String(r.body || '').replace(/\s+/g, ' ').trim();
+  }
+  function cutMarked(b, n) {   /* 꾸미기 표시(** __ ==)를 살려서 자르되, 짝이 안 맞는 표시는 지움 */
+    b = String(b || '').replace(/\s+/g, ' ').trim();
+    if (b.length > n) b = b.slice(0, n).replace(/\s\S*$/, '') + '…';
+    ['**', '__', '=='].forEach(function (m) { var parts = b.split(m); if (parts.length % 2 === 0) { var last = b.lastIndexOf(m); b = b.slice(0, last) + b.slice(last + 2); } });
+    return b;
+  }
   function revBrief(r) {
-    if (REV_BRIEF[r.id]) return REV_BRIEF[r.id][0];
+    if (REV_BRIEF[r.id] && !revEdited(r)) return REV_BRIEF[r.id][0];
     var ss = U.plain(r.body).replace(/\s+/g, ' ').trim().match(/[^.!?。]+[.!?。]+/g) || [String(r.body || '')];
     return ss.slice(0, 2).map(function (x) { return x.trim(); }).join(' ');
   }
@@ -108,9 +119,8 @@
   function hl(s) { return esc(s).replace(/\*\*([\s\S]+?)\*\*/g, '<mark class="hl">$1</mark>').replace(/__([\s\S]+?)__/g, '<u class="rt-u">$1</u>').replace(/==([\s\S]+?)==/g, '<span class="rt-dk">$1</span>'); }
   function revSummary(r) {
     if (r.summary) return r.summary;
-    if (REV_SUM[r.id]) return REV_SUM[r.id];
-    var b = U.plain(r.body).replace(/\s+/g, ' ').trim();
-    return b.length > 150 ? b.slice(0, 150).replace(/\s\S*$/, '') + '…' : b;
+    if (REV_SUM[r.id] && !revEdited(r)) return REV_SUM[r.id];
+    return cutMarked(r.body, 150);
   }
   function tCard(r) {
     var f = U.facility(r.facilityId);
@@ -851,7 +861,7 @@
     el.innerHTML = '<div class="wrap" style="padding-top:24px"><div class="article"><a class="back-link" href="reviews.html">‹ 후기 목록</a>' +
       '<div class="d-tags mt16"><span class="ty">' + esc(U.SHORT[r.type]) + ' 상담</span>' + U.sampleTag(r) + '</div>' +
       '<h1>' + esc(r.title) + '</h1><div class="who">' + esc(r.author || '고객') + ' · ' + U.fmtDate(r.date) + '</div>' +
-      '<div class="body">' + (/\*\*|__|==/.test(r.body || '') ? U.rich(r.body) : esc(revBrief(r))) + '</div>' + revTags(r) + revPoints(r) +
+      '<div class="body">' + (revEdited(r) || /\*\*|__|==/.test(r.body || '') ? U.rich(r.body) : esc(revBrief(r))) + '</div>' + revTags(r) + revPoints(r) +
       (function () { var f2 = U.facility(r.facilityId), ps = U.realPhotos(r); if (!ps.length && f2) ps = (f2.photos || []).slice(0, 3); return ps.length ? '<div class="photos">' + ps.map(function (p) { return U.img(p, r.title + ' 사진'); }).join('') + '</div>' : ''; })() +
       (f && f.visible !== false ? '<a class="linked" href="' + U.facUrl(f.id) + '">' + U.img(U.facPhoto(f), f.name) + '<span><small>진행 시설</small><strong>' + esc(f.name) + '</strong></span><span style="margin-left:auto;color:#767676">›</span></a>' : '') +
       '</div></div><div style="height:48px"></div>' + U.applySection('같은 고민이 있으시다면\n편하게 전화 주십시오.', r.type, '', f && f.visible !== false ? f.id : '');
