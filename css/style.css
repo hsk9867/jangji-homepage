@@ -1275,3 +1275,9 @@ mark.hl { background: linear-gradient(180deg, transparent 56%, rgba(214, 186, 11
 .map-links .ask:hover { background: #000; border-color: #000; color: #fff; }
 .map-links .share { background: #fff; color: var(--accent); border-color: var(--line); font-weight: 600; }
 .map-links .share:hover { border-color: var(--accent); background: #fafafa; }
+/* 2026-11-30 찾기·비교 카드 크기 통일: 이름 1줄·지역 2줄·키워드 1줄로 고정, 버튼은 맨 아래 */
+.fc .bd { display: flex; flex-direction: column; gap: 4px; }
+.fc .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc .ar { line-height: 1.5; min-height: 3em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fc .kw { flex-wrap: nowrap; overflow: hidden; min-height: 22px; }
+.fc .kw span { flex: none; }
