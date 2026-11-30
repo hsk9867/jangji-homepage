@@ -915,7 +915,7 @@
       '<p class="price-note" style="text-align:center">접수 후 상담팀이 순서대로 연락드리겠습니다.</p></form>' +
       (sup ? supportInfo() : '') +
       (sup ? '<div class="sp-faq"><h2>자주 하는 질문</h2>' + U.faqHtml(EXTRA.support.faqs) + '</div>' : '') +
-      '<div class="call-box"><small>바로 상담을 원하시면</small><a class="tel" href="' + U.telHref(s.phone) + '">' + esc(s.phone) + '</a><small>' + esc(s.hours) + '</small>' + (s.kakao ? '<a class="btn btn-kakao btn-block mt16" href="' + esc(s.kakao) + '" target="_blank" rel="noopener">' + I.kakao + '카카오톡 상담</a>' : '') + '</div></div>';
+      '<div class="call-box"><small>바로 상담을 원하시면</small><a class="tel" href="' + U.telHref(s.phone) + '">' + I.phone + esc(s.phone) + '</a><small>' + esc(s.hours) + '</small>' + (s.kakao ? '<a class="btn btn-kakao btn-block mt16" href="' + esc(s.kakao) + '" target="_blank" rel="noopener">' + I.kakao + '카카오톡 상담</a>' : '') + '</div></div>';
     var form = document.getElementById('cform'), typeSel = form.querySelector('#f-type');
     typeSel.onchange = function () { document.getElementById('cremNote').hidden = typeSel.value !== 'cremation'; };
     typeSel.onchange();

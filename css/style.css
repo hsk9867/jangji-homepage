@@ -1300,3 +1300,16 @@ html { scroll-behavior: smooth; }
 .contact-box .tel:active { transform: translateY(1px); }
 @media (max-width: 380px) { .contact-box .tel, .apply-box .contact-box .tel { font-size: 21px; padding-right: 14px; } .contact-box .tel::after { font-size: 12px; padding: 3px 8px; } }
 @media (max-width: 480px) { .contact-box .tel, .apply-box .contact-box .tel { font-size: 22px; padding-right: 20px; max-width: 100%; } .contact-box .tel::after { display: none; } }
+/* 2026-11-30 고객 요청: 밝은 배경의 전화번호도 버튼으로 (상담 신청 '바로 상담' 박스, 페이지 하단 상담 영역) */
+.call-box a.tel, .apply .tel { display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin: 10px auto 6px; padding: 10px 20px 10px 10px; border-radius: 999px; background: #1F6B3A; color: #fff; font-size: 23px; text-decoration: none; box-shadow: 0 4px 14px rgba(31, 107, 58, .3); transition: transform var(--tr), box-shadow var(--tr); }
+.call-box a.tel svg, .apply .tel svg { flex: none; width: 38px; height: 38px; padding: 9px; border-radius: 50%; background: #fff; color: #1F6B3A; box-sizing: border-box; }
+.call-box a.tel::after, .apply .tel::after { content: "전화하기"; margin-left: 2px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .18); color: #fff; font-family: var(--font-body); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.call-box a.tel:hover, .apply .tel:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(31, 107, 58, .38); color: #fff; }
+.apply .tel { margin-left: 0; }
+.apply .contact-box .tel { background: #fff; color: var(--accent); box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+.apply .contact-box .tel svg { background: #1F6B3A; color: #fff; }
+.apply .contact-box .tel::after { background: #F4EAD2; color: #5A4215; }
+@media (max-width: 480px) { .call-box a.tel, .apply .tel { font-size: 21px; } .call-box a.tel::after, .apply .tel::after { display: none; } }
+/* 2026-11-30 고객 요청: 흰 전화 버튼(어두운 연락 박스) 아이콘은 원 없이 검정 전화기만 / '바로 상담' 박스 문구 줄바꿈 */
+.contact-box .tel svg, .apply-box .contact-box .tel svg, .apply .contact-box .tel svg { width: 26px; height: 26px; padding: 0; border-radius: 0; background: none; color: #1b1b1f; margin-left: 8px; }
+.call-box small { display: block; }
