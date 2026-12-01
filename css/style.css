@@ -1326,3 +1326,15 @@ html { scroll-behavior: smooth; }
 .contact-box .tel:hover, .apply .contact-box .tel:hover { background: rgba(255, 255, 255, .08); box-shadow: none; transform: none; color: #fff; }
 /* 2026-11-30 고객 요청: '밑줄' 꾸미기는 검정 밑줄 대신 금색 형광펜 밑줄(굵게) — 메인 후기 카드 형광펜과 같은 모양 */
 .rt-u { text-decoration: none; font-weight: 700; background: linear-gradient(180deg, transparent 56%, rgba(214, 186, 112, .48) 56%, rgba(214, 186, 112, .48) 92%, transparent 92%); padding: 0 1px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* 2026-12-01 고객 요청: 플로팅 전화 다시 초록, 카톡은 갈색 원 + 흰 말풍선 */
+.fabs .fab.tel { background: #1F6B3A; color: #fff; box-shadow: 0 4px 14px rgba(31, 107, 58, .28); }
+.fabs .fab.kakao { background: #6A4426; border: 0; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); }
+.fabs .fab.kakao .kb { background: #fff; color: #6A4426; }
+.fabs .fab.kakao .kb::after { background: #fff; }
+/* 2026-12-01 고객 요청: 밝은 배경의 전화번호 버튼을 '이 시설로 문의하기'와 같은 검정 둥근 네모 버튼으로 통일 */
+.call-box a.tel, .apply .tel { display: flex; width: 100%; min-height: 52px; margin: 12px 0 6px; padding: 0 20px; gap: 8px; justify-content: center; align-items: center; border-radius: 12px; background: var(--accent); color: #fff; font-size: 19px; font-weight: 700; box-shadow: 0 4px 12px rgba(27, 27, 31, .2); }
+.call-box a.tel svg, .apply .tel svg { width: 20px; height: 20px; padding: 0; border-radius: 0; background: none; color: #fff; fill: none; stroke: #fff; }
+.call-box a.tel::after, .apply .tel::after { display: none; }
+.call-box a.tel:hover, .apply .tel:hover { background: #000; color: #fff; transform: none; box-shadow: 0 4px 12px rgba(27, 27, 31, .2); }
+@media (min-width: 960px) { .apply .tel { max-width: 320px; } }

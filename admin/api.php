@@ -143,6 +143,7 @@ function sanitizeContent(array $c): array {
             foreach (array_slice(is_array($x['photos'] ?? null) ? $x['photos'] : [], 0, 30) as $p) { $p = cleanPath($p); if ($p !== '') $o['photos'][] = $p; }
             if (isset($x['blogUrl'])) $o['blogUrl'] = cleanUrl($x['blogUrl']);
             if ($listKey === 'reviews' && isset($x['summary'])) $o['summary'] = cleanStr($x['summary'], 600);
+            if ($listKey === 'reviews' && is_array($x['tags'] ?? null)) $o['tags'] = array_values(array_filter(array_map(function ($v) { return cleanStr($v, 30); }, array_slice($x['tags'], 0, 8)), 'strlen'));
             if ($listKey === 'facilities') $o['tags'] = array_values(array_filter(array_map(function ($v) { return cleanStr($v, 30); }, array_slice(is_array($x['tags'] ?? null) ? $x['tags'] : [], 0, 10)), 'strlen'));
             /* 시설 부가 정보 (2026-11-25: 저장할 때 사라지던 항목 — worker.js 와 같은 규칙) */
             if ($listKey === 'facilities') {

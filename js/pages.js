@@ -112,7 +112,7 @@
     return ss.slice(0, 2).map(function (x) { return x.trim(); }).join(' ');
   }
   function revTags(r) {
-    var t = (Array.isArray(r.tags) && r.tags.length) ? r.tags : (REV_BRIEF[r.id] ? REV_BRIEF[r.id][1] : []);
+    var t = Array.isArray(r.tags) ? r.tags : ((window.REV_TAGS_DEFAULT || {})[r.id] || (REV_BRIEF[r.id] ? REV_BRIEF[r.id][1] : []));
     if (!t.length) { var f = U.facility(r.facilityId); if (f) t = (f.keywords && f.keywords.length ? f.keywords : (f.tags || [])); }
     return t.length ? '<div class="rtags">' + t.slice(0, 5).map(function (x) { return '<span>#' + esc(x) + '</span>'; }).join('') + '</div>' : '';
   }

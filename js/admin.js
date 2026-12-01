@@ -313,6 +313,7 @@
       '<div class="row2"><div class="f"><label>고객 이름 (가려서)</label><input type="text" name="author" value="' + esc(r.author) + '" placeholder="김OO"></div>' +
       '<div class="f"><label>날짜</label><input type="date" name="date" value="' + esc(r.date) + '"></div></div>' +
       '<div class="f"><label>후기 내용 *</label><textarea name="body" style="min-height:180px" placeholder="고객이 남긴 말씀이나 진행 내용을 적어 주세요">' + esc(r.body) + '</textarea></div>' +
+      '<div class="f"><label>해시태그 (쉼표로 구분, 최대 5개)</label><input type="text" name="tags" value="' + esc((Array.isArray(r.tags) ? r.tags : ((window.REV_TAGS_DEFAULT || {})[r.id] || [])).join(', ')) + '" placeholder="예: 주차가 편해요, 관리가 잘 돼요"><small>후기 본문 아래 #해시태그로 보입니다. 비우면 시설 키워드가 대신 나옵니다.</small></div>' +
       '<div class="f"><label>카드 요약 (첫 화면 후기 카드에 보이는 글)</label><textarea name="summary" style="min-height:90px" placeholder="2~3문장. 강조할 부분은 **이렇게** 감싸면 굵게 + 형광펜으로 보입니다.">' + esc(r.summary || '') + '</textarea><small>비우면 기본 요약(또는 후기 내용 앞부분)이 보입니다. 답사의 핵심 포인트를 **별표 두 개**로 감싸 주세요.</small></div>' +
       '<div class="f"><label>블로그 원문 주소 (선택)</label><input type="url" name="blogUrl" value="' + esc(r.blogUrl || '') + '" placeholder="https://blog.naver.com/baewoong0816/..."></div>' +
       '<div class="f"><label>사진</label><div id="ph-host"></div><small>사진이 없으면 진행 시설의 대표 사진이 쓰입니다.</small></div>' +
@@ -327,6 +328,7 @@
         var p = document.querySelector('.panel');
         r.type = val(p, 'type'); r.facilityId = val(p, 'facilityId'); r.title = val(p, 'title'); r.author = val(p, 'author');
         r.date = val(p, 'date'); r.body = val(p, 'body'); r.summary = val(p, 'summary'); r.blogUrl = val(p, 'blogUrl'); r.featured = val(p, 'featured'); r.visible = val(p, 'visible');
+        r.tags = String(val(p, 'tags') || '').split(/[,，]/).map(function (x) { return x.replace(/^#/, '').trim(); }).filter(Boolean).slice(0, 5);
         if (!r.title || !r.body) { toast('제목과 내용을 입력해 주세요.', true); return; }
         delete r.sample;
         var prev = clone(c.reviews);
