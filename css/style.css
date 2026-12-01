@@ -1338,3 +1338,8 @@ html { scroll-behavior: smooth; }
 .call-box a.tel::after, .apply .tel::after { display: none; }
 .call-box a.tel:hover, .apply .tel:hover { background: #000; color: #fff; transform: none; box-shadow: 0 4px 12px rgba(27, 27, 31, .2); }
 @media (min-width: 960px) { .apply .tel { max-width: 320px; } }
+/* 2026-12-01 고객 요청: 후기 하단 '이 시설로 문의하기'는 전화 버튼(검정)과 다른 색 — 배웅 초록 */
+.btn-fac { background: #1F6B3A; color: #fff; box-shadow: 0 4px 12px rgba(31, 107, 58, .25); }
+.btn-fac:hover { background: #185a30; color: #fff; }
+.apply .tel + .btn-block { margin-top: 10px; }
+@media (min-width: 960px) { .apply .sec-head .btn-fac { max-width: 320px; } }

@@ -213,8 +213,8 @@
   function applySection(title, presetType, headHtml, facilityId) {   /* facilityId: 있으면 카톡 버튼 대신 '이 시설로 문의하기' (2026-11-29) */   /* headHtml: 왼쪽(위) 안내 대신 넣을 내용 — 메인은 연락 박스 */
     var s = C.site;
     return '<section class="sec apply" id="apply"><div class="wrap apply-box">' + (headHtml || ('<div class="sec-head" style="margin:0"><div class="tx"><span class="pill">상담 신청</span><h2>' + esc(title || s.finalTitle) + '</h2>' +
-      '<a class="tel" href="' + telHref(s.phone) + '">' + ICON.phone + esc(s.phone) + '</a><small>' + esc(s.hours) + '</small>' +
-      (facilityId ? '<a class="btn btn-main btn-block mt16" href="contact.html?type=' + encodeURIComponent(presetType || '') + '&facility=' + encodeURIComponent(facilityId) + '">' + ICON.form + '이 시설로 문의하기</a>' :
+      '<a class="tel" href="' + telHref(s.phone) + '">' + ICON.phone + esc(s.phone) + '</a>' +   /* 2026-12-01 고객 요청: 번호 아래 운영 문구 삭제 */
+      (facilityId ? '<a class="btn btn-fac btn-block mt16" href="contact.html?type=' + encodeURIComponent(presetType || '') + '&facility=' + encodeURIComponent(facilityId) + '">' + ICON.form + '이 시설로 문의하기</a>' :
         s.kakao ? '<a class="btn btn-kakao btn-block mt16" href="' + esc(s.kakao) + '" target="_blank" rel="noopener">' + ICON.kakao + '카카오톡 상담</a>' : '') + '</div></div>')) +
       '<form class="quick-form" id="quick-form" novalidate><div class="f-row">' +
       '<div class="field"><label for="qf-name">이름 <em>*</em></label><input id="qf-name" autocomplete="name" placeholder="이름을 입력해 주십시오"></div>' +
