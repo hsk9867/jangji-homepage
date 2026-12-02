@@ -113,10 +113,21 @@
       '<div class="who">' + esc(r.author || '고객') + (f ? ' · ' + esc(f.name) : '') + ' · ' + fmtDate(r.date) + '</div>' +
       '<h3>' + esc(r.title) + '</h3><p class="ex">' + esc(plain(r.body)) + '</p></div></a>';
   }
+  /* 2026-12-02 고객 요청: 장지정보 카드 라벨을 글 주제별로 (제목 낱말로 자동 분류) */
+  function artCat(t) {
+    t = String(t || '');
+    if (/수목장|자연장|잔디장/.test(t)) return '수목장';
+    if (/납골|봉안/.test(t)) return '봉안당';
+    if (/파묘|이장|개장/.test(t)) return '파묘·이장';
+    if (/지원금|장제급여|사망일시금|화장장려금/.test(t)) return '장례지원금';
+    if (/화장장|화장시설|화장 예약/.test(t)) return '화장장';
+    if (/공원묘|묘지|매장|평장|가족묘/.test(t)) return '공원묘지';
+    return '장지정보';
+  }
   function artCard(a) {
     var im = a.image ? (/^https:/.test(a.image) ? '<img src="' + esc(a.image) + '" alt="' + esc(a.title) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : img(a.image, a.title)) : '';
     return '<a class="art" href="' + esc(a.url) + '" target="_blank" rel="noopener"><div class="ph">' + im + '</div>' +
-      '<span class="lab">장례정보</span><h3>' + esc(a.title) + '</h3><small>' + fmtDate(a.date) + '</small></a>';
+      '<span class="lab">' + artCat(a.title) + '</span><h3>' + esc(a.title) + '</h3><small>' + fmtDate(a.date) + '</small></a>';
   }
   function rail(items, cls) {
     return '<div class="rail-wrap"><button class="rail-btn prev" aria-label="이전">‹</button><div class="rail ' + (cls || '') + '">' + items + '</div><button class="rail-btn next" aria-label="다음">›</button></div>';
@@ -221,7 +232,7 @@
       '<div class="field"><label for="qf-phone">연락처 <em>*</em></label><input id="qf-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></div></div>' +
       /* 2026-11-26 고객 요청: 상담 분야를 선택 상자 대신 2×2 타일로, 여러 개 선택 가능 */
       '<div class="field"><span class="lbl">상담 분야 <small>(여러 개 선택 가능)</small> <em>*</em></span><div class="qf-types" role="group" aria-label="상담 분야">' + QF_TYPES.map(function (t) {
-        return '<label class="qf-type"><input type="checkbox" name="qf-type" value="' + t[0] + '"' + (t[0] === presetType ? ' checked' : '') + '><span class="ic">' + LI[t[2]] + '</span><b>' + esc(t[1]) + '</b><i class="ck" aria-hidden="true"></i></label>';
+        return '<label class="qf-type"><input type="checkbox" name="qf-type" value="' + t[0] + '"' + (t[0] === (presetType || 'sumok') ? ' checked' : '') + '><span class="ic">' + LI[t[2]] + '</span><b>' + esc(t[1]) + '</b><i class="ck" aria-hidden="true"></i></label>';
       }).join('') + '</div></div>' +
       '<div class="field"><label for="qf-memo">추가 문의 (선택)</label><textarea id="qf-memo" placeholder="모실 인원, 희망 지역, 예산 등을 적어 주십시오"></textarea></div>' +
       '<label class="agree"><input type="checkbox" id="qf-agree"><span>상담을 위한 개인정보(이름, 연락처, 문의 내용) 수집·이용에 동의합니다. <a href="privacy.html" target="_blank">자세히</a></span></label>' +

@@ -1343,3 +1343,6 @@ html { scroll-behavior: smooth; }
 .btn-fac:hover { background: #185a30; color: #fff; }
 .apply .tel + .btn-block { margin-top: 10px; }
 @media (min-width: 960px) { .apply .sec-head .btn-fac { max-width: 320px; } }
+
+/* 2026-12-02 고객 요청: 하단 상담 영역 전화·카톡·이 시설로 문의하기 버튼을 가로로 길게(PC 320px 제한 해제) */
+@media (min-width: 960px) { .apply .tel, .apply .sec-head .btn-block, .apply .sec-head .btn-fac { max-width: none; width: 100%; } }

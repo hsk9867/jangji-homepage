@@ -269,7 +269,7 @@
         '<div class="xbtns"><a class="btn btn-main" href="contact.html">무료 상담 신청하기</a><a class="btn btn-gold" href="support.html">장례지원금 상담 신청</a></div></div></section>' +
 
       /* 12. 장례정보 */
-      '<section class="sec sec-gray" id="artSec"' + ((C.articles || []).length ? '' : ' hidden') + '><div class="wrap">' + head('배웅이 알려드리는 장례정보', '', s.blogUrl ? '<a class="more" href="' + esc(s.blogUrl) + '" target="_blank" rel="noopener">블로그 ›</a>' : '') +
+      '<section class="sec sec-gray" id="artSec"' + ((C.articles || []).length ? '' : ' hidden') + '><div class="wrap">' + head('배웅이 알려드리는 장지정보', '', s.blogUrl ? '<a class="more" href="' + esc(s.blogUrl) + '" target="_blank" rel="noopener">블로그 ›</a>' : '') +
         '<div id="artRail">' + U.rail((C.articles || []).map(U.artCard).join(''), 'wide') + '</div></div></section>' +
 
       /* 13. FAQ */
@@ -401,7 +401,7 @@
   };
 
   /* ---------- 장지 찾기·비교 (수목장·봉안당·매장묘) ---------- */
-  function areaKey(a) { a = String(a || '').replace(/\(.*\)$/, '').trim(); return /^경기/.test(a) ? a.replace(/^경기도?\s*/, '').split(' ')[0].replace(/(..)[시군]$/, '$1') : a; }   /* '경기도 고양시 일산'·'경기 고양(일산)' → 고양 */
+  function areaKey(a) { a = String(a || '').replace(/\(.*\)$/, '').trim(); var k = /^경기/.test(a) ? a.replace(/^경기도?\s*/, '').split(' ')[0].replace(/(..)[시군]$/, '$1') : a; return k === '광주' ? '경기 광주' : k; }   /* 2026-12-02: 광주광역시와 헷갈리지 않게 '경기 광주' */   /* '경기도 고양시 일산'·'경기 고양(일산)' → 고양 */
   P.search = function (el) {
     var k = U.qs('type'); if (!C.types[k] || !SEARCH_TYPES.some(function (t) { return t[0] === k; })) k = 'sumok';
     var t = U.typeOf(k), all = U.visibleFacilities(k);
@@ -864,7 +864,7 @@
       '<div class="body">' + (revEdited(r) || /\*\*|__|==/.test(r.body || '') ? U.rich(r.body) : esc(revBrief(r))) + '</div>' + revTags(r) + revPoints(r) +
       (function () { var f2 = U.facility(r.facilityId), ps = U.realPhotos(r); if (!ps.length && f2) ps = (f2.photos || []).slice(0, 3); return ps.length ? '<div class="photos">' + ps.map(function (p) { return U.img(p, r.title + ' 사진'); }).join('') + '</div>' : ''; })() +
       (f && f.visible !== false ? '<a class="linked" href="' + U.facUrl(f.id) + '">' + U.img(U.facPhoto(f), f.name) + '<span><small>진행 시설</small><strong>' + esc(f.name) + '</strong></span><span style="margin-left:auto;color:#767676">›</span></a>' : '') +
-      '</div></div><div style="height:48px"></div>' + U.applySection('같은 고민이 있으시다면\n편하게 전화 주십시오.', r.type, '', f && f.visible !== false ? f.id : '');
+      '</div></div><div style="height:48px"></div>' + U.applySection('같은 고민이 있으시다면\n편하게 전화 주십시오.', f && f.visible !== false ? f.type : r.type, '', f && f.visible !== false ? f.id : '');
   };
 
   /* ---------- 상담 신청 (한 페이지 간소 폼: 분야 → 지역 → 이름 → 연락처 → 추가 문의) ---------- */
