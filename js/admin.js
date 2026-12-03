@@ -265,7 +265,13 @@
         if (la >= 33 && la <= 39 && ln >= 124 && ln <= 132) { f.lat = la; f.lng = ln; } else { delete f.lat; delete f.lng; }
         f.tags = val(p, 'tags').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
         f.priceItems = pairsFromLines(val(p, 'priceItems')).filter(function (x) { return x.t && x.d; }).map(function (x) { return { label: x.t, price: x.d }; });
-        if (f.priceItems.length) f.price = f.priceItems.map(function (x) { return x.price; }).sort(function (a, b) { return (parseInt(a.replace(/[^0-9]/g, ''), 10) || 0) - (parseInt(b.replace(/[^0-9]/g, ''), 10) || 0); })[0];
+        /* 가격 안내: 직접 고쳤으면 그대로 둔다. 안 고쳤을 때만 가격표의 최저가로 채우되, 관리비(연 ○만원)는 빼고 '○만원' 금액으로 비교 (2026-12-03: 양주 하늘소풍 '관리비 | 1위 연 5만원~' 의 '1위'+'5' 가 15 로 읽혀 늘 최저가로 덮어쓰던 문제) */
+        var manwon = function (t) { var m = String(t).replace(/,/g, '').match(/(\d+(?:\.\d+)?)\s*만/); return m ? parseFloat(m[1]) : NaN; };
+        var priceEdited = orig && f.price !== (orig.price || '');
+        if (f.priceItems.length && (!f.price || !priceEdited)) {
+          var cand = f.priceItems.filter(function (x) { return !/관리비|연\s*\d|년\s*\d|매년/.test(x.label + ' ' + x.price) && !isNaN(manwon(x.price)); });
+          if (cand.length) f.price = cand.sort(function (a, b) { return manwon(a.price) - manwon(b.price); })[0].price;
+        }
         f.keywords = val(p, 'keywords').split(',').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6);
         if (!f.name) { toast('시설 이름을 입력해 주세요.', true); return; }
         delete f.sample;
