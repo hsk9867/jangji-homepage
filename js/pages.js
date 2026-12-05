@@ -21,6 +21,14 @@
   function faqLd(faqs) { faqs = (faqs || []).filter(function (f) { return f.q && f.a; }); return faqs.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(function (f) { return { '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: U.plain(f.a) } }; }) } : null; }
   function list(a) { return (a || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join(''); }
   var TYPE_ICON = { sumok: I.tree, napgol: I.house, maejang: I.hill };
+  /* 2026-12-05 답사 후기 버튼: 블로그 답사기 주소(관리자 시설 수정) → 이 시설 상담 후기 → 배웅 블로그에서 시설 이름 검색 */
+  function facReviewLink(f, revs) {
+    if (f.blogUrl) return '<a href="' + esc(f.blogUrl) + '" target="_blank" rel="noopener">답사 후기</a>';
+    if (revs && revs[0]) return '<a href="review.html?id=' + encodeURIComponent(revs[0].id) + '">답사 후기</a>';
+    var m = String(S.blogUrl || 'https://blog.naver.com/baewoong0816').match(/blog\.naver\.com\/([A-Za-z0-9_-]+)/);
+    var href = m ? 'https://blog.naver.com/PostSearchList.naver?blogId=' + m[1] + '&searchText=' + encodeURIComponent(String(f.name).replace(/\s*\(.*?\)\s*/g, ' ').trim()) : (S.blogUrl || '#');
+    return '<a href="' + esc(href) + '" target="_blank" rel="noopener">답사 후기</a>';
+  }
   var SEARCH_TYPES = [['sumok', '수목장'], ['napgol', '봉안당'], ['maejang', '매장묘']];
   var REV_TABS = [['', '전체'], ['sumok', '수목장'], ['napgol', '봉안당'], ['maejang', '매장묘'], ['ijang', '파묘/이장']];
   function tname(t) { return (REV_TABS.filter(function (x) { return x[0] === t; })[0] || ['', U.typeOf(t).name])[1]; }
@@ -191,7 +199,7 @@
     (function () {
       var st = C.site;
       ld({ '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': SITE_URL + '#business', name: st.bizName || st.name, alternateName: st.name, description: '수목장·봉안당(납골당)·공원묘지 분양 상담, 파묘·이장, 화장장 예약, 장례지원금 안내와 무료 동행 답사',
-        url: SITE_URL, telephone: st.phone, email: st.email || undefined, image: absUrl('img/og-a2.jpg'), logo: absUrl('img/icon-512.png'), priceRange: '상담 무료',
+        url: SITE_URL, telephone: st.phone, image: absUrl('img/og-a2.jpg'), logo: absUrl('img/icon-512.png'), priceRange: '상담 무료',
         address: st.address ? { '@type': 'PostalAddress', streetAddress: st.address, addressCountry: 'KR' } : undefined, areaServed: ['서울', '경기', '인천', '부산'],
         openingHours: 'Mo-Su 00:00-23:59', sameAs: [st.blogUrl, st.kakao].filter(Boolean) });
       ld({ '@context': 'https://schema.org', '@type': 'WebSite', name: st.name, url: SITE_URL });
@@ -435,7 +443,7 @@
     function card(f) {
       var ph = U.facPhoto(f), on = picked.indexOf(f.id) >= 0;
       return '<article class="fc' + (on ? ' on' : '') + '" data-id="' + esc(f.id) + '"><a class="ph" href="' + U.facUrl(f.id) + '">' + (ph ? U.img(ph, f.name) : '') + ((f.tags || []).indexOf('신축') >= 0 ? '<span class="bdg new">신축</span>' : f.featured ? '<span class="bdg">배웅 추천</span>' : '') + '</a>' +
-        '<div class="bd"><a class="nm" href="' + U.facUrl(f.id) + '">' + esc(f.name) + '</a><div class="ar">' + esc(f.area) + (f.operator ? ' · ' + esc(f.operator) : '') + '</div>' +
+        '<div class="bd"><a class="nm" href="' + U.facUrl(f.id) + '">' + esc(f.name) + '</a><div class="ar">' + esc(f.area) + '</div>' +
         '<div class="pr">' + (f.price ? '<small>최저</small> ' + esc(f.price) : '상담 시 안내') + '</div>' + U.kwChips(U.kwOf(f), 3) +
         '<div class="acts"><button type="button" class="btn btn-line btn-sm cmp">' + (on ? '비교함에서 빼기' : '비교 담기') + '</button><a class="btn btn-main btn-sm" href="contact.html?type=' + esc(k) + '&facility=' + esc(f.id) + '">상담 신청</a></div></div></article>';
     }
@@ -450,7 +458,7 @@
     }
     function compare() {
       var fs = picked.map(U.facility).filter(Boolean); if (!fs.length) return;
-      var rows = [['사진', function (f) { return U.img(U.facPhoto(f), f.name); }], ['시설명', function (f) { return '<b>' + esc(f.name) + '</b>' + (f.featured ? '<span class="bdg2">배웅 추천</span>' : ''); }], ['지역', function (f) { return esc(f.area); }], ['주소', function (f) { return esc(f.address || '-'); }], ['운영', function (f) { return esc(f.operator || '-'); }], ['사용료', function (f) { return esc(f.price || '상담 시 안내'); }], ['특징', function (f) { return (f.tags || []).map(function (x) { return '<span class="t">' + esc(x) + '</span>'; }).join('') || '-'; }], ['배웅 한줄평', function (f) { return esc(f.comment || '-'); }], ['', function (f) { return '<a class="btn btn-main btn-sm btn-block" href="contact.html?type=' + esc(k) + '&facility=' + esc(f.id) + '">상담 신청</a><a class="btn btn-line btn-sm btn-block mt8" href="' + U.facUrl(f.id) + '">상세 보기</a>'; }]];
+      var rows = [['사진', function (f) { return U.img(U.facPhoto(f), f.name); }], ['시설명', function (f) { return '<b>' + esc(f.name) + '</b>' + (f.featured ? '<span class="bdg2">배웅 추천</span>' : ''); }], ['지역', function (f) { return esc(f.area); }], ['주소', function (f) { return esc(f.address || '-'); }], ['사용료', function (f) { return esc(f.price || '상담 시 안내'); }], ['특징', function (f) { return (f.tags || []).map(function (x) { return '<span class="t">' + esc(x) + '</span>'; }).join('') || '-'; }], ['배웅 한줄평', function (f) { return esc(f.comment || '-'); }], ['', function (f) { return '<a class="btn btn-main btn-sm btn-block" href="contact.html?type=' + esc(k) + '&facility=' + esc(f.id) + '">상담 신청</a><a class="btn btn-line btn-sm btn-block mt8" href="' + U.facUrl(f.id) + '">상세 보기</a>'; }]];
       document.getElementById('cmpWrap').innerHTML = '<table class="cmp"><tbody>' + rows.map(function (r) { return '<tr><th>' + r[0] + '</th>' + fs.map(function (f) { return '<td>' + r[1](f) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table><p class="price-note">※ 사용료·관리비·이용 기간은 시설 공지에 따라 달라지며, 계약 전에 서면으로 다시 비교해 드립니다.</p>';
       var sec = document.getElementById('cmpSec'); sec.hidden = false; sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -614,7 +622,7 @@
     var photos = (f.photos && f.photos.length) ? f.photos : [U.typeImg(f.type)];
     var revs = U.visibleReviews().filter(function (r) { return r.facilityId === f.id; });
     var q = encodeURIComponent(f.address && f.address.length > 8 ? f.address : f.name);
-    var rows = [['유형', U.typeNames(f)], ['지역', f.area], ['주소', f.address], ['운영', f.operator], ['종교', f.religion], ['사용료', f.price ? '<b class="pmin">' + esc(f.price) + '</b>' : '상담 시 안내']].filter(function (r) { return r[1]; });
+    var rows = [['유형', U.typeNames(f)], ['지역', f.area], ['주소', f.address], ['종교', f.religion], ['사용료', f.price ? '<b class="pmin">' + esc(f.price) + '</b>' : '상담 시 안내']].filter(function (r) { return r[1]; });
     var pi = f.priceItems || [];
     var others = U.visibleFacilities(f.type).filter(function (x) { return x.id !== f.id; }).slice(0, 8);
 
@@ -627,7 +635,8 @@
         U.kwChips(U.kwOf(f), 6) +
         '<dl class="info mt16">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + (r[0] === '사용료' ? r[1] : esc(r[1])) + '</dd></div>'; }).join('') + '</dl>' +
         (pi.length > 1 || (pi[0] || {}).label !== '기본' && pi.length ? '<details class="ptable"><summary><h3>가격 정보 <small>' + pi.length + '건</small></h3><span class="more">더보기 <i aria-hidden="true">›</i></span></summary><ul>' + pi.map(function (x) { return '<li><span>' + esc(x.label) + '</span><b>' + esc(x.price) + '</b></li>'; }).join('') + '</ul><p>안치 위치·층·조건에 따라 달라질 수 있어 상담 때 최신 가격으로 다시 확인해 드립니다.</p></details>' : '') +
-        '<div class="map-links"><a class="ask" href="contact.html' + window.CONTACT_QUERY + '">' + I.form + '시설 문의하기</a><button type="button" class="share" id="fshare">' + I.share + '가족에게 공유하기</button>' + (f.blogUrl ? '<a href="' + esc(f.blogUrl) + '" target="_blank" rel="noopener">답사 후기</a>' : '') + '</div>' +
+        /* 2026-12-05 고객 요청: 시설 문의하기 = 전화 연결, 답사 후기 버튼은 모든 시설에 (블로그 답사기 주소 → 이 시설 후기 → 블로그에서 시설 이름 검색) */
+        '<div class="map-links"><a class="ask" href="' + U.telHref(S.phone) + '">' + I.phone + '시설 문의하기</a><button type="button" class="share" id="fshare">' + I.share + '가족에게 공유하기</button>' + facReviewLink(f, revs) + '</div>' +
         /* 2026-11-30 고객 요청: 답사 후기 아래 '비슷한 장지 보기' — 같은 유형 다른 시설 목록(아래 섹션)으로 이동 */
         '<a class="similar-btn" href="' + (others.length ? '#similar' : 'search.html?type=' + f.type) + '">비슷한 ' + esc(U.SHORT[f.type]) + ' 보기 <i aria-hidden="true">›</i></a>' +
         (f.comment ? '<div class="comment"><strong>' + (f.featured ? '배웅 답사 메모' : '시설 안내') + '</strong>' + U.rich(f.comment) + '</div>' : '') + facPoints(f) +
@@ -861,7 +870,7 @@
     el.innerHTML = '<div class="wrap" style="padding-top:24px"><div class="article"><a class="back-link" href="reviews.html">‹ 후기 목록</a>' +
       '<div class="d-tags mt16"><span class="ty">' + esc(U.SHORT[r.type]) + ' 상담</span>' + U.sampleTag(r) + '</div>' +
       '<h1>' + esc(r.title) + '</h1><div class="who">' + esc(r.author || '고객') + ' · ' + U.fmtDate(r.date) + '</div>' +
-      '<div class="body">' + (revEdited(r) || /\*\*|__|==/.test(r.body || '') ? U.rich(r.body) : esc(revBrief(r))) + '</div>' + revTags(r) + revPoints(r) +
+      '<div class="body">' + (revEdited(r) || /\*\*|__|==|\^\^/.test(r.body || '') ? U.rich(r.body) : esc(revBrief(r))) + '</div>' + revTags(r) + revPoints(r) +
       (function () { var f2 = U.facility(r.facilityId), ps = U.realPhotos(r); if (!ps.length && f2) ps = (f2.photos || []).slice(0, 3); return ps.length ? '<div class="photos">' + ps.map(function (p) { return U.img(p, r.title + ' 사진'); }).join('') + '</div>' : ''; })() +
       (f && f.visible !== false ? '<a class="linked" href="' + U.facUrl(f.id) + '">' + U.img(U.facPhoto(f), f.name) + '<span><small>진행 시설</small><strong>' + esc(f.name) + '</strong></span><span style="margin-left:auto;color:#767676">›</span></a>' : '') +
       '</div></div><div style="height:48px"></div>' + U.applySection('같은 고민이 있으시다면\n편하게 전화 주십시오.', f && f.visible !== false ? f.type : r.type, '', f && f.visible !== false ? f.id : '');
@@ -959,7 +968,7 @@
       '<h2>4. 제3자 제공</h2><p>회사는 이용자의 동의 없이 개인정보를 제3자에게 제공하지 않습니다. 상담 진행을 위해 이용자가 선택한 장지 시설에 연락처를 전달할 필요가 있는 경우 사전에 동의를 받습니다.</p>' +
       '<h2>5. 동의를 거부할 권리</h2><p>개인정보 수집·이용에 동의하지 않을 수 있으며, 이 경우 온라인 상담 신청은 할 수 없습니다. 전화 상담은 언제든 가능합니다.</p>' +
       '<h2>6. 이용자의 권리</h2><p>이용자는 언제든 자신의 개인정보 열람, 정정, 삭제를 요청할 수 있습니다.</p>' +
-      '<h2>7. 개인정보 보호책임자</h2><p>' + esc(s.bizName) + (s.ceo ? ' 대표 ' + esc(s.ceo) : '') + ' · ' + esc(s.phone) + (s.email ? ' · ' + esc(s.email) : '') + '</p>' +
+      '<h2>7. 개인정보 보호책임자</h2><p>' + esc(s.bizName) + (s.ceo ? ' 대표 ' + esc(s.ceo) : '') + ' · ' + esc(s.phone) + '</p>' +
       '<p class="mt24">시행일: 2026년 10월 14일</p></div>';
   };
 

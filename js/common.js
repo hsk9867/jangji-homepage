@@ -54,9 +54,10 @@
   /* 2026-11-26 관리자 글 꾸미기: **굵게** · __밑줄__ · ==진하게(검정 글씨)== (관리자 입력칸 위 버튼이 이 표시를 넣음) */
   function rich(s) {
     return esc(s).replace(/\*\*([\s\S]+?)\*\*/g, '<b class="rt-b">$1</b>').replace(/__([\s\S]+?)__/g, '<u class="rt-u">$1</u>')
-      .replace(/==([\s\S]+?)==/g, '<span class="rt-dk">$1</span>').replace(/\n/g, '<br>');
+      .replace(/==([\s\S]+?)==/g, '<span class="rt-dk">$1</span>')
+      .replace(/\^\^([\s\S]+?)\^\^/g, '<small class="rt-sm">$1</small>').replace(/\n/g, '<br>');   /* ^^작은 글씨^^ (2026-12-05) */
   }
-  function plain(s) { return String(s == null ? '' : s).replace(/\*\*|__|==/g, ''); }   /* 카드 미리보기·요약용: 꾸미기 표시만 뺌 */
+  function plain(s) { return String(s == null ? '' : s).replace(/\*\*|__|==|\^\^/g, ''); }   /* 카드 미리보기·요약용: 꾸미기 표시만 뺌 */
   function nl(s) { return rich(s); }
   function telHref(p) { return 'tel:' + String(p || '').replace(/[^0-9+]/g, ''); }
   function qs(name) { return new URLSearchParams(location.search).get(name) || ''; }
@@ -319,7 +320,7 @@
     /* 푸터 (v4 구성): 이용약관|개인정보처리방침, 회사 정보, 저작권, 고객문의 박스, 로고 + 채널 아이콘 */
     var ft = document.createElement('footer');
     ft.className = 'ft';
-    var info = [['통신판매업 신고', s.mailOrderNo], ['주소', s.address], ['메일', s.email]].filter(function (x) { return x[1]; });
+    var info = [['통신판매업 신고', s.mailOrderNo], ['주소', s.address]]   /* 2026-12-05 고객 요청: 메일 주소는 홈페이지에 표시 안 함 */.filter(function (x) { return x[1]; });
     ft.innerHTML = '<div class="wrap">' +
       '<div class="flinks"><a href="privacy.html">이용약관</a><span>|</span><a href="privacy.html"><b>개인정보처리방침</b></a></div>' +
       '<div class="finfo"><div class="co"><b>' + esc(s.bizName || s.name) + '</b>' + (s.ceo ? ' <span>대표 : ' + esc(s.ceo) + '</span>' : '') + (s.bizNo ? ' <span>사업자등록번호 : ' + esc(s.bizNo) + '</span>' : '') + '</div>' +

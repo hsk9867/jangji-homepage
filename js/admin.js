@@ -245,7 +245,7 @@
       '<div class="f"><label>경도</label><input type="text" name="lng" inputmode="decimal" value="' + esc(f.lng || '') + '" placeholder="127.3242272"></div></div>' +
       '<small style="display:block;margin:-6px 0 10px;color:#777">구글 지도에서 시설 위치를 마우스 오른쪽 클릭하면 맨 위에 숫자 두 개(위도, 경도)가 나옵니다. 그 값을 넣으면 시설 페이지에 지도가 나오고, 비우면 지도가 숨겨집니다.</small>' +
       '<div class="f"><label>가격 안내</label><input type="text" name="price" value="' + esc(f.price) + '" placeholder="예: 1위 300만원~ / 상담 시 안내"></div>' +
-      '<div class="f"><label>블로그 답사기 주소</label><input type="url" name="blogUrl" value="' + esc(f.blogUrl || '') + '" placeholder="https://blog.naver.com/baewoong0816/..."><small>넣으면 시설 페이지에 "블로그 답사기 전체 보기" 버튼이 생깁니다.</small></div>' +
+      '<div class="f"><label>블로그 답사기 주소</label><input type="url" name="blogUrl" value="' + esc(f.blogUrl || '') + '" placeholder="https://blog.naver.com/baewoong0816/..."><small>시설 페이지 「답사 후기」 버튼이 이 주소로 연결됩니다. 비워 두면 이 시설 상담 후기, 없으면 배웅 블로그에서 시설 이름으로 검색한 결과로 연결됩니다.</small></div>' +
       '<div class="f"><label>특징 태그</label><input type="text" name="tags" value="' + esc((f.tags || []).join(', ')) + '" placeholder="쉼표로 구분: 주차 편리, 가족목 가능"></div>' +
       '<div class="f"><label>가격표 (한 줄에 하나: 상품 | 가격)</label><textarea name="priceItems" rows="5" placeholder="봉안당 일반실 | 190만원~">' + esc((f.priceItems || []).map(function (x) { return x.label + ' | ' + x.price; }).join('\n')) + '</textarea></div>' +
       '<div class="f"><label>키워드 (카드에 보이는 말, 3개 정도)</label><input type="text" name="keywords" value="' + esc((f.keywords || []).join(', ')) + '" placeholder="쉼표로 구분: 경치가 좋아요, 조용해요, 주차가 편해요"></div>' +
@@ -694,21 +694,21 @@
 
   /* 2026-11-26 글 꾸미기 버튼: 글자를 드래그로 고른 뒤 누르면 **굵게** · __밑줄__ · ==진하게== 표시로 감쌈 (홈페이지에서는 표시 없이 꾸며져 보임) */
   (function () {
-    var MARK = { b: '**', u: '__', d: '==' };
+    var MARK = { b: '**', u: '__', d: '==', s: '^^' };
     function bar(ta) {
       if (ta.dataset.rt || ta.name === 'priceItems' || ta.dataset.noRich || ta.dataset.kind === 'lines' || ta.dataset.kind === 'pairs') return;   /* 목록·"제목 | 설명" 칸은 꾸미기 제외 */
       ta.dataset.rt = '1';
       var d = document.createElement('div');
       d.className = 'rt-bar';
       d.innerHTML = '<button type="button" data-m="b" title="굵게"><b>B</b> 굵게</button><button type="button" data-m="u" title="형광펜 밑줄"><span class="hlu">가</span> 형광펜 밑줄</button>' +
-        '<button type="button" data-m="d" title="진한 글씨"><span class="dk">가</span> 진하게</button><button type="button" data-m="x" title="고른 부분의 꾸미기 지우기">지우기</button>' +
+        '<button type="button" data-m="d" title="진한 글씨"><span class="dk">가</span> 진하게</button><button type="button" data-m="s" title="작은 글씨 (안내 문구 등)"><small>가</small> 작은 글씨</button><button type="button" data-m="x" title="고른 부분의 꾸미기 지우기">지우기</button>' +
         '<span class="rt-tip">글자를 드래그로 고른 뒤 누르세요</span>';
       ta.parentNode.insertBefore(d, ta);
       d.addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
       d.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
         var st = ta.selectionStart, en = ta.selectionEnd, v = ta.value, sel = v.slice(st, en), out;
-        if (b.dataset.m === 'x') { out = sel.replace(/\*\*|__|==/g, ''); }
+        if (b.dataset.m === 'x') { out = sel.replace(/\*\*|__|==|\^\^/g, ''); }
         else {
           if (st === en) { toast('꾸밀 글자를 먼저 드래그로 골라 주세요.'); return; }
           var m = MARK[b.dataset.m], lead = sel.match(/^\s*/)[0], trail = sel.match(/\s*$/)[0], core = sel.slice(lead.length, sel.length - trail.length);

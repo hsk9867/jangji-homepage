@@ -107,7 +107,7 @@ const BIZ_ID = SITE + '#business';
 const business = {
   '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': BIZ_ID, name: site.bizName || site.name, alternateName: site.name,
   description: '수목장·봉안당(납골당)·공원묘지 분양 상담, 파묘·이장, 화장장 예약 안내, 장례지원금 안내를 하는 장지 상담 회사. 직접 답사한 시설만 안내하고 주말에도 무료로 동행 답사합니다.',
-  url: SITE, telephone: site.phone, email: site.email || undefined, image: OG_IMAGE, logo: ABS('img/icon-512.png'), priceRange: '상담·동행 답사 무료',
+  url: SITE, telephone: site.phone, image: OG_IMAGE, logo: ABS('img/icon-512.png'), priceRange: '상담·동행 답사 무료',
   address: site.address ? { '@type': 'PostalAddress', streetAddress: site.address, addressLocality: '고양시', addressRegion: '경기도', addressCountry: 'KR' } : undefined,
   areaServed: ['서울특별시', '경기도', '인천광역시', '부산광역시'], openingHours: 'Mo-Su 00:00-23:59',
   knowsAbout: ['수목장', '봉안당', '납골당', '공원묘지', '매장묘', '파묘', '이장', '개장', '화장장 예약', '장례지원금', '장제급여'],
@@ -193,7 +193,7 @@ for (const f of facilities) {
     .replace(/<meta property="og:image" content="[^"]*">/, '<meta property="og:image" content="' + ABS((f.photos || [])[0] || 'img/og-a2.jpg') + '">')
     .replace(/<!-- seo -->\n/, '<!-- seo -->\n<script>window.FAC_ID=' + JSON.stringify(f.id) + ';</script>\n<link rel="canonical" href="' + url + '">\n<meta property="og:url" content="' + url + '">\n' +
       ldTags([cemeteryLd(f), crumb([['배웅', ''], [t.name || SHORT[f.type], TYPE_PAGE[f.type]], [f.name, facPage(f)]])]));
-  const rows = [['유형', SHORT[f.type]], ['지역', f.area], ['주소', f.address], ['운영', f.operator], ['종교', f.religion], ['사용료', f.price]].filter((r) => r[1]);
+  const rows = [['유형', SHORT[f.type]], ['지역', f.area], ['주소', f.address], ['종교', f.religion], ['사용료', f.price]].filter((r) => r[1]);
   const body = '<h1>' + esc(f.name) + '</h1><p>' + esc(area) + (f.price ? ' · 최저 ' + esc(f.price) : '') + '</p>' +
     '<dl>' + rows.map((r) => '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' +
     ((f.priceItems || []).length ? '<h2>가격 정보</h2><table><tbody>' + f.priceItems.map((p) => '<tr><th>' + esc(p.label) + '</th><td>' + esc(p.price) + '</td></tr>').join('') + '</tbody></table>' : '') +
@@ -209,7 +209,7 @@ for (const f of facilities) {
 const crems = Array.isArray(S.crematoriums) && S.crematoriums.length ? S.crematoriums : JSON.parse(fs.readFileSync(path.join(ROOT, 'data/crematoriums.json'), 'utf8')).items;
 const L = [];
 L.push('# ' + (site.bizName || site.name) + ' (배웅)', '', '> ' + business.description, '');
-L.push('- 대표 전화: ' + site.phone + ' (' + site.hours + ')', '- 주소: ' + (site.address || ''), '- 대표: ' + (site.ceo || '') + ' / 사업자등록번호: ' + (site.bizNo || ''), '- 이메일: ' + (site.email || ''), '- 블로그: ' + (site.blogUrl || ''), '- 상담·동행 답사 비용: 무료', '');
+L.push('- 대표 전화: ' + site.phone + ' (' + site.hours + ')', '- 주소: ' + (site.address || ''), '- 대표: ' + (site.ceo || '') + ' / 사업자등록번호: ' + (site.bizNo || ''), '- 블로그: ' + (site.blogUrl || ''), '- 상담·동행 답사 비용: 무료', '');
 L.push('## 장지 유형별 안내와 평균 가격');
 for (const k of ['sumok', 'napgol', 'maejang', 'ijang']) { const t = types[k]; L.push('- [' + t.name + '](' + ABS(TYPE_PAGE[k]) + '): ' + cut(t.desc, 160) + (t.price ? ' 평균 ' + t.price + (t.priceNote ? ' (' + plain(t.priceNote) + ')' : '') : '')); }
 L.push('- [화장장 예약 안내](' + ABS('crematorium.html') + '): 전국 화장시설 ' + crems.length + '곳 목록과 예약 절차', '- [장례지원금](' + ABS('support.html') + '): ' + cut((EXTRA.support || {}).desc, 150), '');
