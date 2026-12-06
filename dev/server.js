@@ -28,7 +28,7 @@ async function api(req, res, action) {
   const send = (o, extra) => { res.writeHead(200, Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, extra || {})); res.end(JSON.stringify(o)); };
   const fail = (e, m) => send({ ok: false, error: e, message: m || '' });
   if (req.method === 'POST' && req.headers['x-requested-with'] !== 'JANGJI') return fail('bad_request');
-  const logged = sessions.has(cookie(req));
+  const logged = sessions.has(cookie(req)) || !!process.env.DEV_AUTOLOGIN;   /* DEV_AUTOLOGIN=1: 화면 확인용 자동 로그인 */
   const login = () => { const id = crypto.randomBytes(16).toString('hex'); sessions.add(id); return { 'Set-Cookie': 'JANGJIDEV=' + id + '; Path=/; HttpOnly; SameSite=Lax' }; };
   const auth = readJson(AUTH, null);
   const b = req.method === 'POST' ? await body(req) : {};
@@ -102,8 +102,27 @@ async function api(req, res, action) {
   }
 }
 
+/* admin/stats.php 흉내: hit 은 받기만 하고, summary 는 화면 확인용 가짜 수치 */
+function stats(req, res, u) {
+  res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  if (u.searchParams.get('action') !== 'summary') return res.end('{"ok":true}');
+  const n = Math.min(400, Number(u.searchParams.get('days')) || 30), days = {}, inq = {}, kst = (o) => new Date(Date.now() + 9 * 3600e3 - o * 864e5).toISOString().slice(0, 10);
+  const pages = { '/index.html': 9, '/sumokjang.html': 4, '/facility-haneulsopung.html': 3, '/facilities.html': 3, '/contact.html': 2, '/reviews.html': 2, '/napgoldang.html': 1 };
+  for (let o = 0; o < n; o++) {
+    const uv = 20 + Math.round(15 * Math.sin(o / 3) + (o % 7 === 5 ? 18 : 0) + (n - o) / 4), pv = Math.round(uv * 2.6), pg = {};
+    Object.keys(pages).forEach((p) => { pg[p] = Math.round(pv * pages[p] / 24); });
+    days[kst(o)] = { pv, uv, nv: Math.round(uv * 0.7), mob: Math.round(uv * 0.82), h: Array.from({ length: 24 }, (_, i) => Math.max(0, Math.round(pv / 14 * Math.sin(Math.PI * (i - 6) / 17)))), pg,
+      src: { '네이버 검색': Math.round(uv * 0.45), '직접 방문 (주소 입력·즐겨찾기·앱)': Math.round(uv * 0.2), '네이버 블로그': Math.round(uv * 0.15), '구글': Math.round(uv * 0.1), '카카오톡': Math.round(uv * 0.06) },
+      kw: { '수목장 비용': 3 + (o % 3), '양주 하늘소풍': 2, '배웅 장지': 1 + (o % 2), '납골당 추천 경기': 1 }, ev: { call: o % 3, kakao: o % 2, blog: 1 } };
+    if (o % 4 === 0) inq[kst(o)] = 1;
+  }
+  const t = { '/index.html': '배웅 | 장지 안심 동행', '/sumokjang.html': '수목장 안내 | 배웅', '/facility-haneulsopung.html': '양주 하늘소풍 수목장 | 배웅', '/facilities.html': '답사 시설 | 배웅', '/contact.html': '상담 신청 | 배웅', '/reviews.html': '고객 후기 | 배웅', '/napgoldang.html': '납골당 안내 | 배웅' };
+  res.end(JSON.stringify({ ok: true, today: kst(0), hour: new Date(Date.now() + 9 * 3600e3).getUTCHours(), days, inquiries: inq, titles: t }));
+}
+
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
+  if (u.pathname === '/admin/stats.php') return stats(req, res, u);
   if (u.pathname === '/admin/api.php') return api(req, res, u.searchParams.get('action') || '');
   let p = decodeURIComponent(u.pathname);
   if (p.endsWith('/')) p += 'index.html';

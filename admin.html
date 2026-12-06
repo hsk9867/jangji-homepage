@@ -127,6 +127,34 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 .login h1 { font-size: 22px; margin: 0 0 6px; }
 .err { color: var(--red); font-size: 14px; min-height: 1.2em; margin-top: 8px; }
 .warn { background: #fff4d6; color: #6b4e00; border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; }
+/* 방문 통계 (2026-12-07) */
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.kpi { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 2px; }
+.kpi span { font-size: 14px; color: var(--ink2); font-weight: 600; }
+.kpi b { font-size: 28px; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
+.kpi .dl { font-size: 13px; color: var(--ink2); font-weight: 700; }
+.kpi .dl.up { color: var(--g); } .kpi .dl.dn { color: var(--warm); }
+.kpi .dl span { font-weight: 400; font-size: 12px; }
+.chart { display: flex; gap: 8px; height: 190px; }
+.chart .yax { display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; color: var(--ink2); text-align: right; padding-bottom: 20px; min-width: 28px; }
+.chart .plot { flex: 1; display: flex; align-items: stretch; gap: 2px; border-bottom: 1px solid var(--line); background: linear-gradient(var(--line), var(--line)) 0 0/100% 1px no-repeat, linear-gradient(#eee8dd, #eee8dd) 0 50%/100% 1px no-repeat; padding-bottom: 0; position: relative; margin-bottom: 20px; }
+.chart .col { flex: 1; display: flex; align-items: flex-end; position: relative; cursor: default; min-width: 0; }
+.chart .col i { display: block; width: 100%; max-width: 28px; margin: 0 auto; background: var(--g); border-radius: 4px 4px 0 0; min-height: 0; }
+.chart .col:hover i { background: var(--gd); }
+.chart .col:hover { background: rgba(47,93,80,.06); }
+.chart .col em { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 11px; color: var(--ink2); white-space: nowrap; padding-top: 3px; }
+.tipline { font-size: 14px; color: var(--ink); background: #faf8f4; border-radius: 8px; padding: 8px 10px; margin-top: 4px; min-height: 1.5em; }
+.st2 { display: grid; gap: 0 12px; }
+@media (min-width: 760px) { .st2 { grid-template-columns: 1fr 1fr; } }
+.rank { display: grid; gap: 8px; }
+.rk { display: grid; grid-template-columns: minmax(0, 1fr) 80px 44px 38px; gap: 8px; align-items: center; font-size: 14px; }
+.rk .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rk .nm a { color: var(--ink); text-decoration: none; } .rk .nm a:hover { text-decoration: underline; }
+.rk .nm small { color: var(--ink2); font-size: 12px; }
+.rk .bt { height: 8px; background: #f0ece4; border-radius: 4px; overflow: hidden; }
+.rk .bt i { display: block; height: 100%; background: var(--g); border-radius: 4px; }
+.rk b { text-align: right; font-variant-numeric: tabular-nums; }
+.rk small { color: var(--ink2); text-align: right; font-size: 12px; }
 </style>
 </head>
 <body>
@@ -145,6 +173,7 @@ h2 { font-size: 20px; margin: 0 0 4px; }
   <div class="top"><div class="in"><b id="top-name">관리자</b><span class="sp"></span><a href="./" target="_blank" rel="noopener">사이트 보기</a><button id="logout">로그아웃</button></div></div>
   <div class="tabs"><div class="in" id="tabs">
     <button data-tab="inbox">문의 접수<span class="badge hidden" id="new-count">0</span></button>
+    <button data-tab="stats">방문 통계</button>
     <button data-tab="facilities">답사 시설</button>
     <button data-tab="facreviews">시설 리뷰<span class="badge hidden" id="rev-new">0</span></button>
     <button data-tab="reviews">고객 후기</button>
@@ -158,9 +187,9 @@ h2 { font-size: 20px; margin: 0 0 4px; }
   <div class="savebar hidden" id="savebar"><div class="in"><span class="msg" id="save-msg">변경 사항이 없습니다.</span><button class="btn" id="preview">미리보기</button><button class="btn pri" id="save">저장하기</button></div></div>
 </div>
 
-<script src="js/blog-content.js?v=20261205a"></script>
-<script src="js/defaults.js?v=20261205a"></script>
+<script src="js/blog-content.js?v=20261207a"></script>
+<script src="js/defaults.js?v=20261207a"></script>
 <script>document.write('<script src="data/content.js?t=' + Date.now() + '"><\/script>');</script>
-<script src="js/admin.js?v=20261205a"></script>
+<script src="js/admin.js?v=20261207a"></script>
 </body>
 </html>

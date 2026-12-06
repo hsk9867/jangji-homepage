@@ -632,7 +632,86 @@
   }
 
   /* ---------- 화면 전환 ---------- */
-  var RENDER = { inbox: renderInbox, facilities: renderFacilities, facreviews: renderFacReviews, reviews: renderReviews, notices: renderNotices, crem: renderCrem, types: renderTypes, site: renderSite, settings: renderSettings };
+  /* ---------- 탭: 방문 통계 (2026-12-07, admin/stats.php) ---------- */
+  var ST_RANGE = [['today', '오늘', 1], ['yday', '어제', 2], ['7', '최근 7일', 7], ['30', '최근 30일', 30], ['90', '최근 90일', 90]];
+  var EV_NAME = { call: '전화', kakao: '카톡', blog: '블로그' };
+  function num(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+  function renderStats() {
+    var cur = state.statRange || '7';
+    view.innerHTML = '<h2>방문 통계</h2><p class="help">홈페이지 방문자를 하루 단위로 셉니다. 방문자는 같은 휴대폰·PC를 하루 한 번만 셉니다. 이 관리자 페이지에 로그인한 기기는 세지 않습니다. (2026년 12월 7일부터 집계)</p>' +
+      '<div class="bar"><div class="chips" id="st-chips">' + ST_RANGE.map(function (r) { return '<button class="chip' + (r[0] === cur ? ' on' : '') + '" data-r="' + r[0] + '">' + r[1] + '</button>'; }).join('') +
+      '</div><span style="flex:1"></span><button class="btn sm" id="st-reload">새로 고침</button></div><div id="st-body"><div class="empty">불러오는 중…</div></div>';
+    $('st-chips').onclick = function (e) { var b = e.target.closest('.chip'); if (b) { state.statRange = b.dataset.r; renderStats(); } };
+    $('st-reload').onclick = renderStats;
+    var rg = ST_RANGE.filter(function (r) { return r[0] === cur; })[0];
+    fetch('admin/stats.php?action=summary&days=' + (rg[2] * 2), { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r.ok) { if (r.error === 'auth') return showLogin(); throw new Error(r.error || '통계를 불러오지 못했습니다.'); }
+      if (state.tab === 'stats') drawStats(r, rg);
+    }).catch(function (e) { var b = $('st-body'); if (b) b.innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  }
+  function drawStats(r, rg) {
+    var dayKey = function (off) { var d = new Date(r.today + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - off); return d.toISOString().slice(0, 10); };
+    var span = rg[0] === 'today' ? [0] : rg[0] === 'yday' ? [1] : Array.from({ length: rg[2] }, function (_, i) { return rg[2] - 1 - i; });
+    var prevSpan = span.map(function (o) { return o + (rg[0] === 'yday' ? 1 : span.length); });
+    function sum(offs) {
+      var t = { pv: 0, uv: 0, nv: 0, mob: 0, call: 0, kakao: 0, blog: 0, inq: 0, h: new Array(24).fill(0), pg: {}, src: {}, kw: {} };
+      offs.forEach(function (o) {
+        var k = dayKey(o), d = r.days[k] || {};
+        ['pv', 'uv', 'nv', 'mob'].forEach(function (f) { t[f] += d[f] || 0; });
+        Object.keys(d.ev || {}).forEach(function (f) { t[f] = (t[f] || 0) + d.ev[f]; });
+        t.inq += r.inquiries[k] || 0;
+        (d.h || []).forEach(function (v, i) { t.h[i] += v; });
+        ['pg', 'src', 'kw'].forEach(function (f) { Object.keys(d[f] || {}).forEach(function (x) { t[f][x] = (t[f][x] || 0) + d[f][x]; }); });
+      });
+      return t;
+    }
+    var T = sum(span), P = sum(prevSpan);
+    function delta(a, b) {
+      if (!b) return a ? '<small class="dl">이전 기간 기록 없음</small>' : '';
+      var p = Math.round((a - b) / b * 100);
+      return '<small class="dl ' + (p > 0 ? 'up' : p < 0 ? 'dn' : '') + '">' + (p > 0 ? '▲ ' : p < 0 ? '▼ ' : '') + Math.abs(p) + '% <span>이전 기간 대비</span></small>';
+    }
+    function tile(label, v, pv, sub) { return '<div class="kpi"><span>' + label + '</span><b>' + num(v) + '</b>' + (sub || delta(v, pv)) + '</div>'; }
+    var contacts = T.call + T.kakao + T.inq, pContacts = P.call + P.kakao + P.inq;
+    var html = '<div class="kpis">' +
+      tile('방문자', T.uv, P.uv) + tile('페이지 조회', T.pv, P.pv) +
+      tile('상담 연결', contacts, pContacts) +
+      tile('전화 버튼', T.call, P.call) + tile('카톡 버튼', T.kakao, P.kakao) + tile('상담 신청서', T.inq, P.inq) +
+      '</div><p class="help" style="margin-top:-4px">상담 연결 = 전화 버튼 + 카톡 버튼 + 상담 신청서. 방문자 ' + num(T.uv) + '명 중 처음 온 사람 ' + (T.uv ? Math.round(T.nv / T.uv * 100) : 0) + '%, 휴대폰 ' + (T.uv ? Math.round(T.mob / T.uv * 100) : 0) + '%.</p>';
+    /* 추이 막대: 하루짜리는 시간대별, 여러 날은 날짜별 방문자 */
+    var bars = span.length === 1 ? T.h.map(function (v, i) { return { l: i + '시', s: i % 3 === 0 ? String(i) : '', v: v, tip: i + '시 페이지 조회 ' + num(v) }; }) :
+      span.map(function (o) { var k = dayKey(o), d = r.days[k] || {}, dt = new Date(k + 'T00:00:00Z'); var md = (dt.getUTCMonth() + 1) + '/' + dt.getUTCDate();
+        var step = span.length > 31 ? 7 : span.length > 10 ? 3 : 1;
+        return { l: md, s: (span.length - 1 - o) % step === 0 || o === 0 ? md : '', v: d.uv || 0, tip: md + ' 방문자 ' + num(d.uv) + ' · 조회 ' + num(d.pv) + ((d.ev || {}).call ? ' · 전화 ' + d.ev.call : '') + (r.inquiries[k] ? ' · 신청 ' + r.inquiries[k] : '') }; });
+    var max = Math.max.apply(null, bars.map(function (b) { return b.v; }).concat([1]));
+    var nice = Math.pow(10, Math.floor(Math.log10(max))); nice = Math.ceil(max / nice) * nice;
+    html += '<div class="card"><h3>' + (span.length === 1 ? '시간대별 페이지 조회' : '날짜별 방문자') + '</h3><div class="chart"><div class="yax"><span>' + num(nice) + '</span><span>' + num(nice / 2) + '</span><span>0</span></div><div class="plot">' +
+      bars.map(function (b) { return '<div class="col" data-tip="' + esc(b.tip) + '"><i style="height:' + (b.v / nice * 100) + '%"></i><em>' + esc(b.s) + '</em></div>'; }).join('') +
+      '</div></div><div class="tipline" id="st-tip">막대에 마우스를 올리거나 누르면 숫자가 보입니다.</div></div>';
+    function rank(title, map, opt) {
+      opt = opt || {};
+      var rows = Object.keys(map).map(function (k) { return [k, map[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, opt.limit || 10);
+      var tot = Object.keys(map).reduce(function (s, k) { return s + map[k]; }, 0) || 1, top = rows.length ? rows[0][1] : 1;
+      return '<div class="card"><h3>' + title + '</h3>' + (rows.length ? '<div class="rank">' + rows.map(function (x) {
+        var label = opt.label ? opt.label(x[0]) : esc(x[0]);
+        return '<div class="rk"><div class="nm">' + label + '</div><div class="bt"><i style="width:' + (x[1] / top * 100) + '%"></i></div><b>' + num(x[1]) + '</b><small>' + Math.round(x[1] / tot * 100) + '%</small></div>';
+      }).join('') + '</div>' : '<div class="empty" style="padding:16px">' + (opt.empty || '아직 기록이 없습니다.') + '</div>') + '</div>';
+    }
+    var ways = {}; [['전화 버튼', T.call], ['카톡 버튼', T.kakao], ['상담 신청서', T.inq], ['블로그로 이동', T.blog]].forEach(function (x) { if (x[1]) ways[x[0]] = x[1]; });
+    var pageLabel = function (p) {
+      var t = (r.titles[p] || '').replace(/\s*[|·-]\s*배웅.*$/, '').trim();
+      return '<a href="' + esc(p.replace(/^\//, '')) + '" target="_blank" rel="noopener">' + esc(t || p) + '</a>' + (t ? ' <small>' + esc(p) + '</small>' : '');
+    };
+    html += '<div class="st2">' + rank('많이 본 페이지', T.pg, { label: pageLabel }) + rank('어디서 왔나 (유입 경로)', T.src) + '</div>' +
+      '<div class="st2">' + rank('네이버·다음 검색어', T.kw, { empty: '검색어가 넘어온 방문이 아직 없습니다. (구글은 검색어를 알려 주지 않습니다)' }) +
+      rank('버튼 클릭', ways, { empty: '아직 전화·카톡·신청 기록이 없습니다.' }) + '</div>';
+    $('st-body').innerHTML = html;
+    var tip = $('st-tip');
+    $('st-body').querySelector('.plot').addEventListener('pointerover', function (e) { var c = e.target.closest('.col'); if (c) tip.textContent = c.dataset.tip; });
+    $('st-body').querySelector('.plot').addEventListener('click', function (e) { var c = e.target.closest('.col'); if (c) tip.textContent = c.dataset.tip; });
+  }
+
+  var RENDER = { inbox: renderInbox, stats: renderStats, facilities: renderFacilities, facreviews: renderFacReviews, reviews: renderReviews, notices: renderNotices, crem: renderCrem, types: renderTypes, site: renderSite, settings: renderSettings };
   function go(tab) {
     state.tab = tab;
     document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === tab); });
@@ -650,12 +729,13 @@
   $('logout').onclick = function () { api('logout').then(function () { location.reload(); }); };
 
   function startApp() {
+    try { localStorage.setItem('bw_notrack', '1'); } catch (e) {}   /* 관리자 기기는 방문 통계에서 제외 */
     $('login').classList.add('hidden'); $('app').classList.remove('hidden');
     api('load').then(function (r) {
       state.content = merge(r.ok ? r.content : window.SITE_CONTENT);
       $('top-name').textContent = state.content.site.name + ' 관리자';
       setDirty(false);
-      var t = 'inbox'; try { t = sessionStorage.getItem('jangji_admin_tab') || 'inbox'; } catch (e) {}
+      var t = 'inbox'; try { t = location.hash.slice(1) || sessionStorage.getItem('jangji_admin_tab') || 'inbox'; } catch (e) {}   /* admin.html#stats 로 바로 열기 */
       go(RENDER[t] ? t : 'inbox');
       loadInbox();
       setInterval(function () { loadInbox(true); }, 30000);

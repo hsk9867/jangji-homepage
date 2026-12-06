@@ -401,5 +401,34 @@
     bindRails();
     bindApply();
     if (!document.title || document.title === '-') document.title = C.site.name;
+    track();
   });
+
+  /* 방문 통계 (2026-12-07): admin/stats.php 로 하루 합계만 보냄. IP·개인정보 저장 안 함.
+     관리자 페이지에 로그인한 브라우저(bw_notrack)는 세지 않음 */
+  function track() {
+    var h = location.hostname;
+    if (!/(^|\.)baewoong\.co\.kr$|^localhost$|^127\.0\.0\.1$/.test(h)) return;
+    var ls = {}; try { ls = window.localStorage; if (ls.getItem('bw_notrack')) return; } catch (e) { ls = null; }
+    var send = function (o) {
+      var s = JSON.stringify(o);
+      try { if (navigator.sendBeacon && navigator.sendBeacon('admin/stats.php?action=hit', new Blob([s], { type: 'text/plain' }))) return; } catch (e) {}
+      try { fetch('admin/stats.php?action=hit', { method: 'POST', body: s, keepalive: true, credentials: 'same-origin' }); } catch (e) {}
+    };
+    var path = location.pathname.replace(/^.*\/(?=[^/]*$)/, '/');
+    var id = /[?&]id=([^&#]+)/.exec(location.search);
+    if (id && /^\/(facility|review)\.html$/.test(path)) path += '?id=' + id[1];
+    var today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), last = null;
+    try { last = ls && ls.getItem('bw_vd'); if (ls) ls.setItem('bw_vd', today); } catch (e) {}
+    var ref = document.referrer, rh = '';
+    try { rh = ref ? new URL(ref).hostname : ''; } catch (e) {}
+    var utm = /[?&]utm_source=([^&#]+)/.exec(location.search);
+    send({ k: 'pv', p: path, t: document.title.slice(0, 80), u: last !== today ? 1 : 0, n: last ? 0 : 1, m: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 1 : 0,
+      r: rh && rh.replace(/^www\./, '') !== h.replace(/^www\./, '') ? ref : '', s: utm ? decodeURIComponent(utm[1]) : '' });
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+      var u = a.getAttribute('href'), ev = /^tel:/.test(u) ? 'call' : /kakao/.test(u) ? 'kakao' : /blog\.naver\.com/.test(u) ? 'blog' : '';
+      if (ev) send({ k: 'ev', e: ev, p: path });
+    }, true);
+  }
 })();
