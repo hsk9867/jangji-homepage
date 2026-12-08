@@ -365,7 +365,7 @@
 
     el.innerHTML =
       '<section class="sub-hero" style="' + U.bg(U.typeImg(key)) + '"><div class="wrap"><div class="crumb">장지 안내</div><h1>' + esc(t.name) + '</h1><p>' + esc(t.short) + '</p></div></section>' +
-      '<section class="sec"><div class="wrap"><div class="intro-grid"><div><span class="pill">' + esc(U.SHORT[key]) + '란?</span><p class="lead">' + nl(t.desc) + '</p></div>' +
+      '<section class="sec"><div class="wrap"><div class="intro-grid"><div><span class="pill">' + esc(U.introLabel(key, t)) + '</span><p class="lead">' + nl(t.desc) + '</p></div>' +
         '<div class="price-box"><span class="tg">' + esc(t.priceTag || '평균') + '</span><span class="lb">' + esc(U.SHORT[key]) + ' 평균 가격</span><span class="v">' + esc(t.price) + '</span><small>' + esc(t.priceNote) + '</small>' +
         '<a class="btn btn-main btn-block mt16" href="contact.html?type=' + key + '">' + I.form + '내 조건으로 견적 받기</a>' +
         '<a class="btn btn-line btn-block mt8" href="search.html?type=' + key + '">' + I.grid + esc(U.SHORT[key]) + ' 찾기·비교</a></div></div>' +
@@ -585,7 +585,7 @@
     var CHECKS = ['가족 협의 완료', '새 안장지 계약 (파묘 전)', '개장 허가증 수령', '업체 계약·날짜 확정', '화장장 예약 (2~5일 전)', '개토제 준비물', '당일 참석 인원 공유'];
     el.innerHTML =
       '<section class="sub-hero" style="' + U.bg(U.typeImg('ijang')) + '"><div class="wrap"><div class="crumb">장지 안내</div><h1>조상님을\n새 자리로 정중하게</h1><p>개장 신고부터 화장장 예약, 봉안까지 함께합니다</p><a class="btn btn-line mt16" href="contact.html?type=ijang">이장·개장 상담 신청</a></div></section>' +
-      '<section class="sec"><div class="wrap"><div class="intro-grid"><div><span class="pill">파묘·이장이란?</span><p class="lead">묘를 열어 유골을 수습하고 새 장지로 옮겨 모시는 일입니다. 배웅이 개장 신고부터 안치까지 전 과정을 대행합니다.</p>' +
+      '<section class="sec"><div class="wrap"><div class="intro-grid"><div><span class="pill">' + esc(U.introLabel('ijang', t)) + '</span><p class="lead">묘를 열어 유골을 수습하고 새 장지로 옮겨 모시는 일입니다. 배웅이 개장 신고부터 안치까지 전 과정을 대행합니다.</p>' +
         '<div class="pc mt24"><div><h3>이런 경우 상담받으십시오</h3><ul>' + list(t.reasons) + '</ul></div></div></div>' +
         '<div class="price-box"><span class="tg">' + esc(t.priceTag || '') + '</span><span class="lb">비용 안내</span><span class="v">' + esc(t.price) + '</span><small>분묘 수와 장비 진입 여부에 따라 달라집니다.</small>' +
         '<a class="btn btn-main btn-block mt16" href="' + U.telHref(C.site.phone) + '">' + I.phone + '현장 확인 요청하기</a></div></div></div></section>' +

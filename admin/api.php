@@ -123,7 +123,7 @@ function sanitizeContent(array $c): array {
         foreach (['sumok','napgol','maejang','ijang'] as $key) {
             if (!isset($c['types'][$key]) || !is_array($c['types'][$key])) continue;
             $t = $c['types'][$key];
-            $o = cleanItem($t, ['short','desc','price','priceNote','priceTag']);
+            $o = cleanItem($t, ['short','desc','price','priceNote','priceTag','introLabel']);
             if (isset($t['image'])) $o['image'] = cleanPath($t['image']);
             foreach (['pros','cons','recommend','reasons'] as $k) if (isset($t[$k]) && is_array($t[$k])) $o[$k] = array_values(array_filter(array_map(function ($v) { return cleanStr($v, 200); }, array_slice($t[$k], 0, 20)), 'strlen'));
             if (isset($t['faqs']) && is_array($t['faqs'])) { $o['faqs'] = []; foreach (array_slice($t['faqs'], 0, 30) as $f) if (is_array($f)) $o['faqs'][] = ['q' => cleanStr($f['q'] ?? '', 200), 'a' => cleanStr($f['a'] ?? '', 1500)]; }

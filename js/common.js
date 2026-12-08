@@ -12,6 +12,12 @@
 
   var TYPE_KEYS = ['sumok', 'napgol', 'maejang', 'ijang'];
   var SHORT = { sumok: '수목장', napgol: '봉안당', maejang: '공원묘지', ijang: '파묘·이장' };
+  /* 유형 페이지 설명 위 꼬리표 — 관리자 '장지 안내 > 설명 제목'(introLabel)이 있으면 그 글, 없으면 받침에 맞춰 '○○이란?'/'○○란?' (2026-12-09 고객 요청) */
+  function introLabel(key, t) {
+    if (t && t.introLabel && String(t.introLabel).trim()) return String(t.introLabel).trim();
+    var w = SHORT[key] || '', last = w.charCodeAt(w.length - 1), jong = last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28 !== 0;
+    return w + (jong ? '이란?' : '란?');
+  }
   var EHANEUL = 'https://www.15774129.go.kr/';
   /* 고객 리뷰 키워드 (worker.js REVIEW_KEYWORDS 와 같게 유지) */
   var REVIEW_KEYWORDS = ['경치가 좋아요', '조용해요', '주차가 편해요', '관리가 잘 돼요', '시설이 깨끗해요', '찾아가기 쉬워요', '실내가 밝아요', '직원이 친절해요', '산책하기 좋아요', '비용이 합리적이에요', '쉴 공간이 있어요', '자주 찾아뵙기 좋아요', '상담이 꼼꼼했어요', '답사 동행이 든든했어요'];
@@ -387,7 +393,7 @@
   }
 
   window.U = {
-    ICON: ICON, LI: LI, TYPE_KEYS: TYPE_KEYS, SHORT: SHORT, EHANEUL: EHANEUL, REVIEW_KEYWORDS: REVIEW_KEYWORDS, esc: esc, nl: nl, rich: rich, plain: plain, facUrl: facUrl, telHref: telHref, qs: qs, typeOf: typeOf, typeImg: typeImg, bg: bg, img: img,
+    ICON: ICON, LI: LI, TYPE_KEYS: TYPE_KEYS, SHORT: SHORT, introLabel: introLabel, EHANEUL: EHANEUL, REVIEW_KEYWORDS: REVIEW_KEYWORDS, esc: esc, nl: nl, rich: rich, plain: plain, facUrl: facUrl, telHref: telHref, qs: qs, typeOf: typeOf, typeImg: typeImg, bg: bg, img: img,
     facPhoto: facPhoto, revPhoto: revPhoto, realPhotos: realPhotos, facility: facility, hasType: hasType, visibleFacilities: visibleFacilities, visibleReviews: visibleReviews,
     fmtDate: fmtDate, sampleTag: sampleTag, kwOf: kwOf, kwChips: kwChips, typeNames: typeNames, facCard: facCard, revCard: revCard, artCard: artCard, rail: rail, bindRails: bindRails, autoRail: autoRail,
     faqHtml: faqHtml, applySection: applySection, bindApply: bindApply, sendInquiry: sendInquiry, inquiryTypeName: inquiryTypeName,

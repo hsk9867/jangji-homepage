@@ -488,7 +488,7 @@
       '<div class="bar"><div class="chips" id="type-chips">' + TYPE_KEYS.map(function (x) { return '<button class="chip' + (x === k ? ' on' : '') + '" data-t="' + x + '">' + typeName(x) + '</button>'; }).join('') + '</div><a class="btn sm" href="' + D.types[k].path + '" target="_blank">페이지 보기</a></div>' +
       '<div class="card"><h3>' + typeName(k) + ' 기본 안내</h3>' +
         '<div class="f"><label>대표 사진</label><div id="type-img"></div><small>첫 화면 유형 카드와 페이지 상단 배경에 쓰입니다. 없으면 기본 그림이 나옵니다.</small></div>' +
-        fText('한 줄 소개', t, 'short') + fArea('설명', t, 'desc', '', '', 120) + fText('가격 꼬리표', t, 'priceTag', '1인 기준 / 가족 단위', '첫 화면 가격 카드 위의 검은 꼬리표') +
+        fText('한 줄 소개', t, 'short') + fText('설명 제목 (설명 위 작은 꼬리표)', t, 'introLabel', { sumok: '수목장이란?', napgol: '봉안당이란?', maejang: '공원묘지란?', ijang: '파묘·이장이란?' }[k], '비워 두면 기본 글자 "' + ({ sumok: '수목장이란?', napgol: '봉안당이란?', maejang: '공원묘지란?', ijang: '파묘·이장이란?' }[k]) + '" 그대로 나옵니다.') + fArea('설명', t, 'desc', '', '', 120) + fText('가격 꼬리표', t, 'priceTag', '1인 기준 / 가족 단위', '첫 화면 가격 카드 위의 검은 꼬리표') +
         '<div class="row2">' + fText(k === 'ijang' ? '비용 안내 (크게 표시)' : '평균 가격 (크게 표시)', t, 'price', '예: 300~800만원') + fText('가격 설명', t, 'priceNote', '예: 위치·1인/가족에 따라 달라집니다') + '</div></div>' +
       (k === 'ijang' ?
         '<div class="card"><h3>이장·파묘 내용</h3>' + fArea('이런 경우 상담받으세요', t, 'reasons', '한 줄에 하나씩', 'lines') + fArea('진행 절차', t, 'steps', '한 줄에 하나씩, "제목 | 설명" 형식', 'pairs', 150) + '</div>' :

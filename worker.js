@@ -118,7 +118,7 @@ function sanitizeContent(c) {
     out.types = {};
     for (const key of TYPE_KEYS) {
       const t = c.types[key]; if (!t || typeof t !== 'object') continue;
-      const o = cleanItem(t, ['short', 'desc', 'price', 'priceNote', 'priceTag'], 3000);
+      const o = cleanItem(t, ['short', 'desc', 'price', 'priceNote', 'priceTag', 'introLabel'], 3000);
       if (t.image != null) o.image = cleanPath(t.image);
       for (const k of ['pros', 'cons', 'recommend', 'reasons']) if (Array.isArray(t[k])) o[k] = cleanList(t[k], 20, 200);
       if (Array.isArray(t.faqs)) o.faqs = t.faqs.slice(0, 30).filter(f => f && typeof f === 'object').map(f => ({ q: cleanStr(f.q, 200), a: cleanStr(f.a, 1500) }));
