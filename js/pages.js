@@ -376,7 +376,7 @@
         '<div class="fac-grid" id="facs"></div></div></section>' +
       (revs.length ? '<section class="sec"><div class="wrap">' + head(esc(U.SHORT[key]) + ' 상담·답사 이야기', '', '<a class="more" href="reviews.html?type=' + key + '">더 보기 ›</a>') + U.rail(revs.map(U.revCard).join(''), 'wide') + '</div></section>' : '') +
       ((t.faqs || []).length ? '<section class="sec sec-gray"><div class="wrap">' + head('자주 하는 질문') + U.faqHtml(t.faqs) + '</div></section>' : '') +
-      U.applySection(U.SHORT[key] + ', 어디가 좋을지\n전화로 편하게 물어보십시오.', key);
+      U.applySection(U.SHORT[key] + ', 어디가 좋을지\n전화로 편하게 물어보세요.', key);
 
     function draw(area) {
       var l = all.filter(function (f) { return !area || (f.area || '').indexOf(area) === 0; });
@@ -598,7 +598,7 @@
       '<section class="sec sec-gray"><div class="wrap">' + contactBox('이장 일정을 잡기 전에', '절차 전반을 함께 정리해 드립니다', 'ijang') + '</div></section>' +
       (revs.length ? '<section class="sec"><div class="wrap">' + head('파묘·이장 상담 이야기', '', '<a class="more" href="reviews.html?type=ijang">더 보기 ›</a>') + U.rail(revs.map(U.revCard).join(''), 'wide') + '</div></section>' : '') +
       ((t.faqs || []).length ? '<section class="sec sec-gray"><div class="wrap">' + head('자주 하는 질문') + U.faqHtml(t.faqs) + '</div></section>' : '') +
-      U.applySection('묘 이전이 고민되시면\n현장 확인부터 무료로 받아보십시오.', 'ijang');
+      U.applySection('묘 이전이 고민되시면\n현장 확인부터 무료로 받아보세요.', 'ijang');
   };
 
   /* ---------- 시설 상세 ---------- */
@@ -873,7 +873,7 @@
       '<div class="body">' + (revEdited(r) || /\*\*|__|==|\^\^/.test(r.body || '') ? U.rich(r.body) : esc(revBrief(r))) + '</div>' + revTags(r) + revPoints(r) +
       (function () { var f2 = U.facility(r.facilityId), ps = U.realPhotos(r); if (!ps.length && f2) ps = (f2.photos || []).slice(0, 3); return ps.length ? '<div class="photos">' + ps.map(function (p) { return U.img(p, r.title + ' 사진'); }).join('') + '</div>' : ''; })() +
       (f && f.visible !== false ? '<a class="linked" href="' + U.facUrl(f.id) + '">' + U.img(U.facPhoto(f), f.name) + '<span><small>진행 시설</small><strong>' + esc(f.name) + '</strong></span><span style="margin-left:auto;color:#767676">›</span></a>' : '') +
-      '</div></div><div style="height:48px"></div>' + U.applySection('같은 고민이 있으시다면\n편하게 전화 주십시오.', f && f.visible !== false ? f.type : r.type, '', f && f.visible !== false ? f.id : '');
+      '</div></div><div style="height:48px"></div>' + U.applySection('같은 고민이 있으시다면\n편하게 전화 주세요.', f && f.visible !== false ? f.type : r.type, '', f && f.visible !== false ? f.id : '');
   };
 
   /* ---------- 상담 신청 (한 페이지 간소 폼: 분야 → 지역 → 이름 → 연락처 → 추가 문의) ---------- */
@@ -912,13 +912,13 @@
     el.innerHTML = '<div class="form-wrap' + (sup ? ' sp' : '') + '">' + (sup ? supportIntro()
       : '<h1>상담 신청</h1><p class="lead mt8">이름과 연락처, 상담 분야만 남겨 주시면 됩니다. 상담과 동행 답사는 모두 무료이며, 접수 후 상담팀이 순서대로 연락드리겠습니다.</p>') +
       '<form id="cform" class="cf mt24" novalidate>' +
-      '<div class="field"' + (sup ? ' style="display:none"' : '') + '><label for="f-type">상담 분야 <em>(필수)</em></label><select id="f-type">' + opt('', '선택해 주십시오', !type) + TYPES.map(function (t) { return opt(t[0], t[1], t[0] === type); }).join('') + '</select>' +
+      '<div class="field"' + (sup ? ' style="display:none"' : '') + '><label for="f-type">상담 분야 <em>(필수)</em></label><select id="f-type">' + opt('', '선택해 주세요', !type) + TYPES.map(function (t) { return opt(t[0], t[1], t[0] === type); }).join('') + '</select>' +
       '<div class="notice-box" id="cremNote" hidden>배웅이 화장장 예약 방법과 가능한 일정을 함께 확인해 드리고, 화장 이후 모실 곳까지 이어서 안내해 드립니다.</div>' +
       (fac ? '<div class="notice-box"><b>' + esc(fac.name) + '</b> 시설 문의로 접수됩니다.</div>' : '') + '</div>' +
-      '<div class="field"><label for="f-region">희망 지역 <span>(선택)</span></label><select id="f-region">' + opt('', '선택해 주십시오', !preR) + regions.map(function (r) { return opt(r, r, r === preR); }).join('') + '</select></div>' +
-      '<div class="field"><label for="f-name">이름 <em>(필수)</em></label><input id="f-name" autocomplete="name" placeholder="이름을 입력해 주십시오" value="' + esc(U.qs('name')) + '"></div>' +
+      '<div class="field"><label for="f-region">희망 지역 <span>(선택)</span></label><select id="f-region">' + opt('', '선택해 주세요', !preR) + regions.map(function (r) { return opt(r, r, r === preR); }).join('') + '</select></div>' +
+      '<div class="field"><label for="f-name">이름 <em>(필수)</em></label><input id="f-name" autocomplete="name" placeholder="이름을 입력해 주세요" value="' + esc(U.qs('name')) + '"></div>' +
       '<div class="field"><label for="f-phone">연락처 <em>(필수)</em></label><input id="f-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" value="' + esc(U.qs('phone')) + '"></div>' +
-      '<div class="field"><label for="f-memo">추가 문의 <span>(선택)</span></label><textarea id="f-memo" placeholder="모실 인원, 예산, 원하시는 조건 등을 적어 주십시오">' + esc(U.qs('memo')) + '</textarea></div>' +
+      '<div class="field"><label for="f-memo">추가 문의 <span>(선택)</span></label><textarea id="f-memo" placeholder="모실 인원, 예산, 원하시는 조건 등을 적어 주세요">' + esc(U.qs('memo')) + '</textarea></div>' +
       '<label class="agree cf-agree"><input type="checkbox" id="f-agree"><span><b>개인정보 수집·이용에 동의합니다 <em>(필수)</em></b><small>상담을 위해 이름·연락처·문의 내용을 수집하며, 상담 완료 후 1년간 보관 후 파기합니다. <a href="privacy.html" target="_blank">자세히 보기</a></small></span></label>' +
       '<button class="btn btn-main btn-block cf-submit" type="submit">' + I.check + (sup ? '장례지원금 상담 신청하기' : '상담 신청하기') + '</button><div class="err" id="err"></div>' +
       '<p class="price-note" style="text-align:center">접수 후 상담팀이 순서대로 연락드리겠습니다.</p></form>' +
@@ -932,22 +932,22 @@
       e.preventDefault();
       var err = document.getElementById('err');
       var name = form.querySelector('#f-name').value.trim(), phone = form.querySelector('#f-phone').value.trim();
-      if (!typeSel.value) { err.textContent = '상담 분야를 선택해 주십시오.'; typeSel.focus(); return; }
-      if (!name) { err.textContent = '이름을 입력해 주십시오.'; form.querySelector('#f-name').focus(); return; }
-      if (!/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(phone)) { err.textContent = '연락처를 확인해 주십시오.'; form.querySelector('#f-phone').focus(); return; }
-      if (!form.querySelector('#f-agree').checked) { err.textContent = '개인정보 수집·이용에 동의해 주십시오.'; return; }
+      if (!typeSel.value) { err.textContent = '상담 분야를 선택해 주세요.'; typeSel.focus(); return; }
+      if (!name) { err.textContent = '이름을 입력해 주세요.'; form.querySelector('#f-name').focus(); return; }
+      if (!/^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(phone)) { err.textContent = '연락처를 확인해 주세요.'; form.querySelector('#f-phone').focus(); return; }
+      if (!form.querySelector('#f-agree').checked) { err.textContent = '개인정보 수집·이용에 동의해 주세요.'; return; }
       var btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = '접수 중…'; err.textContent = '';
       var rec = { type: typeLabel(typeSel.value), region: form.querySelector('#f-region').value, when: '', name: name, phone: phone, memo: form.querySelector('#f-memo').value.trim(), facility: fac ? fac.name : '', page: document.referrer ? document.referrer.replace(location.origin, '') : '' };
       U.sendInquiry(rec).then(function (res) { if (!res || !res.ok) throw new Error((res && res.message) || '접수 실패'); done(rec, res.demo); })
         .catch(function () {
           btn.disabled = false; btn.innerHTML = I.check + (sup ? '장례지원금 상담 신청하기' : '상담 신청하기');
-          err.innerHTML = '접수 중 문제가 생겼습니다. <a href="' + U.telHref(s.phone) + '"><b>' + esc(s.phone) + '</b></a> 로 전화 주십시오.';
+          err.innerHTML = '접수 중 문제가 생겼습니다. <a href="' + U.telHref(s.phone) + '"><b>' + esc(s.phone) + '</b></a> 로 전화 주세요.';
         });
     };
     function done(rec, demo) {
       var msg = '[배웅 상담 신청]\n문의: ' + rec.type + (rec.facility ? '\n시설: ' + rec.facility : '') + '\n지역: ' + (rec.region || '-') + '\n이름: ' + rec.name + '\n연락처: ' + rec.phone + (rec.memo ? '\n내용: ' + rec.memo : '');
       el.innerHTML = '<div class="form-wrap done"><div class="ok">' + I.check + '</div><h1>' + (demo ? '미리보기 화면에서는 접수되지 않습니다' : '상담 신청이 접수되었습니다') + '</h1>' +
-        '<p>' + (demo ? '실제 홈페이지에서는 이 화면에서 접수됩니다. 지금은 아래 버튼으로 카카오톡이나 전화로 같은 내용을 보내 주십시오.' : esc(rec.name) + '님, 상담팀이 순서대로 <b>' + esc(rec.phone) + '</b> 으로 연락드리겠습니다. 급하신 경우 바로 전화 주십시오.') + '</p>' +
+        '<p>' + (demo ? '실제 홈페이지에서는 이 화면에서 접수됩니다. 지금은 아래 버튼으로 카카오톡이나 전화로 같은 내용을 보내 주세요.' : esc(rec.name) + '님, 상담팀이 순서대로 <b>' + esc(rec.phone) + '</b> 으로 연락드리겠습니다. 급하신 경우 바로 전화 주세요.') + '</p>' +
         '<pre class="done-pre">' + esc(msg) + '</pre>' +
         (s.kakao ? '<a class="btn btn-kakao btn-block" href="' + esc(s.kakao) + '" target="_blank" rel="noopener">' + I.kakao + '카카오톡으로 보내기</a>' : '') +
         '<a class="btn btn-main btn-block mt8" href="' + U.telHref(s.phone) + '">' + I.phone + '바로 전화하기 ' + esc(s.phone) + '</a>' +

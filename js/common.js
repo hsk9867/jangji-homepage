@@ -229,13 +229,13 @@
       (facilityId ? '<a class="btn btn-fac btn-block mt16" href="contact.html?type=' + encodeURIComponent(presetType || '') + '&facility=' + encodeURIComponent(facilityId) + '">' + ICON.form + '이 시설로 문의하기</a>' :
         s.kakao ? '<a class="btn btn-kakao btn-block mt16" href="' + esc(s.kakao) + '" target="_blank" rel="noopener">' + ICON.kakao + '카카오톡 상담</a>' : '') + '</div></div>')) +
       '<form class="quick-form" id="quick-form" novalidate><div class="f-row">' +
-      '<div class="field"><label for="qf-name">이름 <em>*</em></label><input id="qf-name" autocomplete="name" placeholder="이름을 입력해 주십시오"></div>' +
+      '<div class="field"><label for="qf-name">이름 <em>*</em></label><input id="qf-name" autocomplete="name" placeholder="이름을 입력해 주세요"></div>' +
       '<div class="field"><label for="qf-phone">연락처 <em>*</em></label><input id="qf-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000"></div></div>' +
       /* 2026-11-26 고객 요청: 상담 분야를 선택 상자 대신 2×2 타일로, 여러 개 선택 가능 */
       '<div class="field"><span class="lbl">상담 분야 <small>(여러 개 선택 가능)</small> <em>*</em></span><div class="qf-types" role="group" aria-label="상담 분야">' + QF_TYPES.map(function (t) {
         return '<label class="qf-type"><input type="checkbox" name="qf-type" value="' + t[0] + '"' + (t[0] === (presetType || 'sumok') ? ' checked' : '') + '><span class="ic">' + LI[t[2]] + '</span><b>' + esc(t[1]) + '</b><i class="ck" aria-hidden="true"></i></label>';
       }).join('') + '</div></div>' +
-      '<div class="field"><label for="qf-memo">추가 문의 (선택)</label><textarea id="qf-memo" placeholder="모실 인원, 희망 지역, 예산 등을 적어 주십시오"></textarea></div>' +
+      '<div class="field"><label for="qf-memo">추가 문의 (선택)</label><textarea id="qf-memo" placeholder="모실 인원, 희망 지역, 예산 등을 적어 주세요"></textarea></div>' +
       '<label class="agree"><input type="checkbox" id="qf-agree"><span>상담을 위한 개인정보(이름, 연락처, 문의 내용) 수집·이용에 동의합니다. <a href="privacy.html" target="_blank">자세히</a></span></label>' +
       '<button class="btn btn-main btn-block" type="submit">무료 상담 신청하기</button><div class="err" id="qf-err"></div></form></div></section>';
   }
@@ -248,10 +248,10 @@
       var picked = [].filter.call(f.querySelectorAll('input[name="qf-type"]'), function (c) { return c.checked; }).map(function (c) {
         return QF_TYPES.filter(function (t) { return t[0] === c.value; })[0][1];
       });
-      if (!name) { err.textContent = '이름을 입력해 주십시오.'; return; }
-      if (phone.replace(/[^0-9]/g, '').length < 9) { err.textContent = '연락 가능한 번호를 정확히 입력해 주십시오.'; return; }
-      if (!picked.length) { err.textContent = '상담 분야를 하나 이상 골라 주십시오.'; return; }
-      if (!f.querySelector('#qf-agree').checked) { err.textContent = '개인정보 수집·이용에 동의해 주십시오.'; return; }
+      if (!name) { err.textContent = '이름을 입력해 주세요.'; return; }
+      if (phone.replace(/[^0-9]/g, '').length < 9) { err.textContent = '연락 가능한 번호를 정확히 입력해 주세요.'; return; }
+      if (!picked.length) { err.textContent = '상담 분야를 하나 이상 골라 주세요.'; return; }
+      if (!f.querySelector('#qf-agree').checked) { err.textContent = '개인정보 수집·이용에 동의해 주세요.'; return; }
       var btn = f.querySelector('button'); btn.disabled = true; btn.textContent = '보내는 중…'; err.textContent = '';
       var rec = { type: picked.join(', '), region: '', when: '', name: name, phone: phone, memo: f.querySelector('#qf-memo').value.trim(), facility: '', page: location.pathname };
       sendInquiry(rec).then(function (res) {
@@ -260,7 +260,7 @@
           (res.demo ? '<br><small style="color:#8a5a00">미리보기 사이트라 실제로 접수되지는 않습니다.</small>' : '') + '</div>';
       }).catch(function (e2) {
         btn.disabled = false; btn.textContent = '무료 상담 신청하기';
-        err.innerHTML = '접수 중 문제가 생겼습니다. <a href="' + telHref(C.site.phone) + '"><b>' + esc(C.site.phone) + '</b></a> 로 전화 주십시오.';
+        err.innerHTML = '접수 중 문제가 생겼습니다. <a href="' + telHref(C.site.phone) + '"><b>' + esc(C.site.phone) + '</b></a> 로 전화 주세요.';
       });
     };
   }
@@ -355,7 +355,7 @@
     tb.querySelector('.tab-menu:not(.tab-consult)').onclick = openDrawer;
     /* 2026-11-19 고객 수정 55: 상담 신청을 누르면 바로 신청서로 가지 않고 방법을 고르게 */
     tb.querySelector('.tab-consult').onclick = function () {
-      var m = modal('<h3 class="cs-title">상담 신청</h3><p class="cs-sub">편하신 방법을 골라 주십시오.</p><div class="cs-list">' +
+      var m = modal('<h3 class="cs-title">상담 신청</h3><p class="cs-sub">편하신 방법을 골라 주세요.</p><div class="cs-list">' +
         '<a class="cs-btn cs-tel" href="' + telHref(s.phone) + '">' + ICON.phone + '전화 상담</a>' +
         '<a class="cs-btn cs-form" href="contact.html' + (window.CONTACT_QUERY || '') + '">' + TI.form + '상담신청서 작성</a>' +
         (s.kakao ? '<a class="cs-btn cs-kakao" href="' + esc(s.kakao) + '" target="_blank" rel="noopener">' + ICON.kakao + '카카오톡 상담</a>' : '') + '</div>');
