@@ -34,8 +34,8 @@ const cut = (s, n) => { s = plain(s); return s.length > n ? s.slice(0, n - 1).re
 
 /* 페이지별 검색 제목·설명 (검색어: 수목장·납골당·봉안당·공원묘지·파묘·이장·화장장 예약·장례지원금 + 경기도) */
 const META = {
-  'index.html': ['배웅 | 수목장·봉안당·공원묘지 장지 상담, 무료 동행 답사', '수목장·봉안당(납골당)·공원묘지 분양 상담부터 파묘·이장, 화장장 예약, 장례지원금까지. 배웅이 직접 답사한 경기도 장지만 안내하고 주말에도 무료로 동행 답사합니다. ' + site.phone],
-  'sumokjang.html': ['수목장 가격·비용과 경기도 수목장 추천 | 배웅', '수목장 평균 가격(개인목·부부목·가족목)과 장단점, 배웅이 직접 답사한 경기도 수목장 사진·가격·후기를 한곳에서 비교하세요. 무료 상담·동행 답사.'],
+  'index.html': ['배웅 | 수목장·봉안당·공원묘지 장지 상담, 무료 동행 답사', '수목장·봉안당·공원묘지 분양과 파묘·이장, 화장장 예약까지. 직접 답사한 경기도 장지를 주말에도 무료 동행 답사합니다. ' + site.phone],
+  'sumokjang.html': ['수목장 가격·비용과 경기도 수목장 추천 | 배웅', '수목장 가격(개인목·부부목·가족목)과 장단점, 배웅이 직접 답사한 경기도 수목장 사진·가격·후기를 비교하세요. 무료 상담·동행 답사.'],
   'napgoldang.html': ['봉안당(납골당) 가격과 경기도 납골당 추천 | 배웅', '납골당·봉안당 평균 가격과 단 높이별 차이, 관리비, 배웅이 직접 답사한 경기도·부산 봉안당 사진과 가격을 비교하세요. 무료 상담·동행 답사.'],
   'maejang.html': ['공원묘지·매장묘 가격과 경기도 공원묘원 | 배웅', '공원묘지·매장묘·가족 봉안묘·평장묘 가격과 특징, 배웅이 직접 답사한 경기도 공원묘원 사진·후기. 묘역 위치와 경사까지 함께 확인해 드립니다.'],
   'ijang.html': ['파묘·이장 절차와 비용, 개장 신고 안내 | 배웅', '파묘·이장(개장)의 시기와 7단계 절차, 비용, 개장 신고부터 화장장 예약, 새 장지 봉안까지 배웅이 함께합니다. 현장 확인 무료.'],
@@ -52,6 +52,7 @@ const META = {
   'privacy.html': ['개인정보 처리방침 | 배웅', '배웅 개인정보 처리방침.']
 };
 /* 검색 결과에 굳이 안 나와도 되는 페이지 (같은 html 에 ?id= 로 내용이 바뀌는 상세는 sitemap 의 개별 주소로) */
+Object.keys(META).forEach((k) => { const n = [...META[k][1]].length; if (n > 80) throw new Error('description 80자 초과: ' + k + ' (' + n + '자)'); });
 const NOINDEX = new Set(['privacy.html']);
 
 /* 검색엔진용 기본 본문: 자바스크립트가 돌면 화면이 바로 덮어씀 */
@@ -185,7 +186,7 @@ for (const f of facilities) {
   const t = types[f.type] || {}, url = ABS(facPage(f));
   const area = [f.area, SHORT[f.type]].filter(Boolean).join(' ');
   const title = f.name + ' — ' + area + (f.price ? ' 가격 ' + f.price : '') + ' | 배웅';
-  const desc = cut(f.name + '(' + area + ')' + (f.price ? ' 사용료 ' + f.price + '.' : '.') + ' ' + plain(f.comment), 155);
+  const desc = cut(f.name + '(' + area + ')' + (f.price ? ' 사용료 ' + f.price + '.' : '.') + ' ' + plain(f.comment), 80);   /* 2026-12-09 SEO 진단: 설명은 한글 80자 이내 */
   let h = tpl.replace(/<title>[^<]*<\/title>/, '<title>' + esc(title) + '</title>')
     .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(desc) + '">')
     .replace(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + esc(f.name + ' | 배웅') + '">')

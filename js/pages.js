@@ -610,7 +610,7 @@
     (function () {
       if (window.FAC_ID) return;   /* 정적 시설 페이지: 제목·설명·구조화 데이터가 html 에 이미 있음 */
       var url = absUrl(U.facUrl(f.id));
-      var desc = U.plain([f.name + '(' + [f.area, U.SHORT[f.type]].filter(Boolean).join(' ') + ')', f.price ? '사용료 ' + f.price : '', f.comment].filter(Boolean).join(' · ')).slice(0, 155);
+      var desc = U.plain([f.name + '(' + [f.area, U.SHORT[f.type]].filter(Boolean).join(' ') + ')', f.price ? '사용료 ' + f.price : '', f.comment].filter(Boolean).join(' · ')).slice(0, 80);
       seoMeta({ title: f.name + ' | ' + C.site.name, desc: desc, url: url, image: (f.photos || [])[0] });
       var o = { '@context': 'https://schema.org', '@type': 'Cemetery', name: f.name, url: url, description: desc, image: (f.photos || []).slice(0, 6).map(absUrl) };
       if (f.address) o.address = { '@type': 'PostalAddress', streetAddress: f.address, addressCountry: 'KR' };
@@ -864,7 +864,7 @@
     var r = C.reviews.filter(function (x) { return x.id === U.qs('id'); })[0];
     if (!r || r.visible === false) { el.innerHTML = '<div class="wrap sec"><div class="empty">후기를 찾을 수 없습니다. <a href="reviews.html"><b>후기 목록</b></a></div></div>'; return; }
     setTitle(r.title);
-    seoMeta({ title: r.title + ' | ' + C.site.name, desc: U.plain(r.body).replace(/\s+/g, ' ').slice(0, 155), url: SITE_URL + 'review.html?id=' + encodeURIComponent(r.id), image: (U.realPhotos(r)[0] || '') });
+    seoMeta({ title: r.title + ' | ' + C.site.name, desc: U.plain(r.body).replace(/\s+/g, ' ').slice(0, 80), url: SITE_URL + 'review.html?id=' + encodeURIComponent(r.id), image: (U.realPhotos(r)[0] || '') });
     window.CONTACT_QUERY = '?type=' + r.type;
     var f = U.facility(r.facilityId);
     el.innerHTML = '<div class="wrap" style="padding-top:24px"><div class="article"><a class="back-link" href="reviews.html">‹ 후기 목록</a>' +
