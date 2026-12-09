@@ -622,7 +622,7 @@
     var photos = (f.photos && f.photos.length) ? f.photos : [U.typeImg(f.type)];
     var revs = U.visibleReviews().filter(function (r) { return r.facilityId === f.id; });
     var q = encodeURIComponent(f.address && f.address.length > 8 ? f.address : f.name);
-    var rows = [['유형', U.typeNames(f)], ['지역', f.area], ['주소', f.address], ['종교', f.religion], ['사용료', f.price ? '<b class="pmin">' + esc(f.price) + '</b>' : '상담 시 안내']].filter(function (r) { return r[1]; });
+    var rows = [['유형', U.typeNames(f)], ['지역', f.area], ['주소', f.address], ['사용료', f.price ? '<b class="pmin">' + esc(f.price) + '</b>' : '상담 시 안내']].filter(function (r) { return r[1]; });
     var pi = f.priceItems || [];
     var others = U.visibleFacilities(f.type).filter(function (x) { return x.id !== f.id; }).slice(0, 8);
 

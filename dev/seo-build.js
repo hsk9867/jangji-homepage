@@ -193,7 +193,7 @@ for (const f of facilities) {
     .replace(/<meta property="og:image" content="[^"]*">/, '<meta property="og:image" content="' + ABS((f.photos || [])[0] || 'img/og-a2.jpg') + '">')
     .replace(/<!-- seo -->\n/, '<!-- seo -->\n<script>window.FAC_ID=' + JSON.stringify(f.id) + ';</script>\n<link rel="canonical" href="' + url + '">\n<meta property="og:url" content="' + url + '">\n' +
       ldTags([cemeteryLd(f), crumb([['배웅', ''], [t.name || SHORT[f.type], TYPE_PAGE[f.type]], [f.name, facPage(f)]])]));
-  const rows = [['유형', SHORT[f.type]], ['지역', f.area], ['주소', f.address], ['종교', f.religion], ['사용료', f.price]].filter((r) => r[1]);
+  const rows = [['유형', SHORT[f.type]], ['지역', f.area], ['주소', f.address], ['사용료', f.price]].filter((r) => r[1]);
   const body = '<h1>' + esc(f.name) + '</h1><p>' + esc(area) + (f.price ? ' · 최저 ' + esc(f.price) : '') + '</p>' +
     '<dl>' + rows.map((r) => '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' +
     ((f.priceItems || []).length ? '<h2>가격 정보</h2><table><tbody>' + f.priceItems.map((p) => '<tr><th>' + esc(p.label) + '</th><td>' + esc(p.price) + '</td></tr>').join('') + '</tbody></table>' : '') +
