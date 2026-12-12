@@ -93,7 +93,10 @@ function cleanPath($p): string {
 /* 외부 링크는 https 만 허용 */
 function cleanUrl($u): string {
     $u = cleanStr($u, 400);
-    return preg_match('#^https://[^\s"<>]+$#', $u) ? $u : '';
+    /* 2026-12-12: 'blog.naver.com/…'·'http://…' 로 넣은 주소가 빈칸으로 저장되어 답사 후기 버튼이 엉뚱한 곳으로 가던 문제 → https:// 로 맞춰 저장 */
+    if (preg_match('#^http://#i', $u)) $u = 'https://' . substr($u, 7);
+    elseif ($u !== '' && !preg_match('#^https://#i', $u) && preg_match('#^[\w-]+(\.[\w-]+)+(/|$|\?)#', $u) && !preg_match('#^(review|facility)[\w-]*\.html#i', $u)) $u = 'https://' . $u;
+    return preg_match('#^https://[^\s"<>]+$#i', $u) ? $u : '';
 }
 function cleanItem(array $x, array $strFields, int $long = 3000): array {
     $o = [];
@@ -150,6 +153,8 @@ function sanitizeContent(array $c): array {
                 $o['keywords'] = array_values(array_filter(array_map(function ($v) { return cleanStr($v, 24); }, array_slice(is_array($x['keywords'] ?? null) ? $x['keywords'] : [], 0, 6)), 'strlen'));
                 if (is_array($x['types'] ?? null)) $o['types'] = array_slice(array_values(array_intersect(['sumok','napgol','maejang','ijang'], $x['types'])), 0, 4);
                 if (isset($x['religion'])) $o['religion'] = cleanStr($x['religion'], 40);
+                /* 2026-12-12 장점·주의할 점 (한 줄에 하나) */
+                foreach (['pros', 'cons'] as $pk) if (is_array($x[$pk] ?? null)) $o[$pk] = array_values(array_filter(array_map(function ($v) { return cleanStr($v, 200); }, array_slice($x[$pk], 0, 12)), 'strlen'));
                 $lat = is_numeric($x['lat'] ?? null) ? (float)$x['lat'] : 0.0;
                 $lng = is_numeric($x['lng'] ?? null) ? (float)$x['lng'] : 0.0;
                 if ($lat >= 33 && $lat <= 39 && $lng >= 124 && $lng <= 132) { $o['lat'] = round($lat, 7); $o['lng'] = round($lng, 7); }

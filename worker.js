@@ -97,7 +97,12 @@ async function isLogged(request, auth, env) {
 /* ---------- 문자열 정리 (PHP 판과 같은 규칙) ---------- */
 function cleanStr(v, max) { return String(v == null ? '' : v).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '').trim().slice(0, max || 300); }
 function cleanPath(p) { p = cleanStr(p, 200); return /^(uploads\/\d{6}\/[a-f0-9]{16,40}\.(jpg|png|webp)|img\/(?:(?:fac|rev|art)\/)?[a-z0-9_.-]+\.(svg|png|jpg|webp))$/.test(p) ? p : ''; }
-function cleanUrl(u) { u = cleanStr(u, 400); return /^https:\/\/[^\s"<>]+$/.test(u) ? u : ''; }
+function cleanUrl(u) {
+  u = cleanStr(u, 400);
+  if (/^http:\/\//i.test(u)) u = 'https://' + u.slice(7);
+  else if (u && !/^https:\/\//i.test(u) && /^[\w-]+(\.[\w-]+)+(\/|$|\?)/.test(u) && !/^(review|facility)[\w-]*\.html/i.test(u)) u = 'https://' + u;
+  return /^https:\/\/[^\s"<>]+$/i.test(u) ? u : '';
+}
 function cleanList(arr, n, max) { return (Array.isArray(arr) ? arr : []).slice(0, n).map(v => cleanStr(v, max)).filter(Boolean); }
 function cleanPairs(arr, n, tMax, dMax) { return (Array.isArray(arr) ? arr : []).slice(0, n).filter(r => r && typeof r === 'object').map(r => ({ t: cleanStr(r.t, tMax), d: cleanStr(r.d, dMax) })); }
 function cleanItem(x, fields, long) { const o = {}; for (const k of fields) if (x[k] != null) o[k] = cleanStr(x[k], ['body', 'comment', 'desc'].includes(k) ? long : k === 'summary' ? 600 : 300); return o; }
@@ -150,6 +155,7 @@ function sanitizeContent(c) {
         if (x.religion != null) o.religion = cleanStr(x.religion, 40);
         const lat = Number(x.lat), lng = Number(x.lng);
         if (lat >= 33 && lat <= 39 && lng >= 124 && lng <= 132) { o.lat = Math.round(lat * 1e7) / 1e7; o.lng = Math.round(lng * 1e7) / 1e7; }
+        for (const pk of ['pros', 'cons']) if (Array.isArray(x[pk])) o[pk] = cleanList(x[pk], 12, 200);
         if (Array.isArray(x.priceItems)) o.priceItems = x.priceItems.slice(0, 20).filter(p => p && typeof p === 'object').map(p => ({ label: cleanStr(p.label, 40), price: cleanStr(p.price, 30) })).filter(p => p.label && p.price);
       }
       o.featured = !!x.featured;

@@ -22,8 +22,14 @@
   function list(a) { return (a || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join(''); }
   var TYPE_ICON = { sumok: I.tree, napgol: I.house, maejang: I.hill };
   /* 2026-12-05 답사 후기 버튼: 블로그 답사기 주소(관리자 시설 수정) → 이 시설 상담 후기 → 배웅 블로그에서 시설 이름 검색 */
+  /* 2026-12-12: 관리자에서 주소를 'blog.naver.com/…' 처럼 https:// 없이 넣으면 우리 사이트 안의 주소로 읽혀 열리지 않던 문제 → 앞에 https:// 를 붙인다 */
+  function extUrl(u) {
+    u = String(u || '').trim();
+    if (u && !/^(https?:)?\/\//i.test(u) && !/^(review|facility)[\w-]*\.html/i.test(u) && /^[\w-]+(\.[\w-]+)+(\/|$|\?)/.test(u)) u = 'https://' + u;
+    return u;
+  }
   function facReviewLink(f, revs) {
-    if (f.blogUrl) return '<a href="' + esc(f.blogUrl) + '" target="_blank" rel="noopener">답사 후기</a>';
+    if (f.blogUrl) return '<a href="' + esc(extUrl(f.blogUrl)) + '" target="_blank" rel="noopener">답사 후기</a>';
     if (revs && revs[0]) return '<a href="review.html?id=' + encodeURIComponent(revs[0].id) + '">답사 후기</a>';
     var m = String(S.blogUrl || 'https://blog.naver.com/baewoong0816').match(/blog\.naver\.com\/([A-Za-z0-9_-]+)/);
     var href = m ? 'https://blog.naver.com/PostSearchList.naver?blogId=' + m[1] + '&searchText=' + encodeURIComponent(String(f.name).replace(/\s*\(.*?\)\s*/g, ' ').trim()) : (S.blogUrl || '#');
@@ -91,17 +97,19 @@
     b224438264593: [['대한불교조계종 무량사와 함께하는 곳이라 사찰의 차분한 분위기에서 추모할 수 있습니다', '마석역에서 버스로 갈 수 있고, 차로는 화도IC에서 15분입니다'],
       ['불교 사찰수목장이라 불교 의례가 편한 가족에게 더 맞습니다', '방문은 사전 예약을 하셔야 편합니다', '파묘 날짜를 잡기 전에 새 장지의 안치 방식·비용을 먼저 확인하세요']]
   };
-  /* 답사 이야기가 없는 시설은 시설 id 로 직접 (2026-11-26, 시설 공식 홈페이지 내용 기준) */
-  var FAC_POINTS = {
-    byeolbit: [['부산 시내에 있어 사상역에서 10분, 주례역·서대신역에서 5분 거리입니다', '부산 영락공원·김해 화장장에서 약 30분이라 화장 후 바로 모시기 좋습니다', '낙동강이 내려다보이는 전망과 숲에 둘러싸인 조용한 환경입니다', '사용 기한 제한이 없고(영구) 가족 간 승계·양도가 가능합니다'],
-      ['층(스페셜·VIP·VVIP)과 단 높이, 정면·측면에 따라 200만원대부터 3,000만원까지 차이가 큽니다', '관리비가 따로 있습니다(1년 3만원, 영구 100만원, 추후 인상 가능)', '대중교통은 버스에서 내려 15분 정도 걸어야 합니다', '시설이 넓어 방문 전 예약하고 담당자 안내를 받으셔야 합니다']]
-  };
-  function facPoints(f) { return FAC_POINTS[f.id] ? pointsHtml(FAC_POINTS[f.id], '장점과 주의할 점') : ''; }
+  /* 시설 장점·주의할 점 (2026-12-12 모든 시설): 관리자 시설 수정의 '장점'·'주의할 점' 칸(f.pros·f.cons)이 우선,
+     한 번도 저장하지 않은 시설은 js/defaults.js 의 FAC_POINTS_DEFAULT. 두 칸을 모두 비워 저장하면 숨김 */
+  function facPointsOf(f) {
+    if (Array.isArray(f.pros) || Array.isArray(f.cons)) return [f.pros || [], f.cons || []];
+    return (window.FAC_POINTS_DEFAULT || {})[f.id] || [[], []];
+  }
+  function facPoints(f) { return pointsHtml(facPointsOf(f), '장점과 주의할 점'); }
   function revPoints(r, head) { return REV_POINTS[r.id] ? pointsHtml(REV_POINTS[r.id], head) : ''; }
   function pointsHtml(p, head) {
     var li = function (a) { return '<ul>' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; };
+    if (!(p[0] || []).length && !(p[1] || []).length) return '';
     return '<div class="rv-pts">' + (head ? '<h3>' + esc(head) + '</h3>' : '') +
-      '<div class="pro"><h4>장점</h4>' + li(p[0]) + '</div><div class="con"><h4>주의할 점</h4>' + li(p[1]) + '</div></div>';
+      ((p[0] || []).length ? '<div class="pro"><h4>장점</h4>' + li(p[0]) + '</div>' : '') + ((p[1] || []).length ? '<div class="con"><h4>주의할 점</h4>' + li(p[1]) + '</div>' : '') + '</div>';
   }
   /* 2026-11-30: 관리자에서 본문을 고친 후기는 미리 써 둔 요약(REV_SUM·REV_BRIEF) 대신 고친 본문을 보여 줌 */
   function revEdited(r) {
@@ -871,6 +879,7 @@
       '<div class="d-tags mt16"><span class="ty">' + esc(U.SHORT[r.type]) + ' 상담</span>' + U.sampleTag(r) + '</div>' +
       '<h1>' + esc(r.title) + '</h1><div class="who">' + esc(r.author || '고객') + ' · ' + U.fmtDate(r.date) + '</div>' +
       '<div class="body">' + (revEdited(r) || /\*\*|__|==|\^\^/.test(r.body || '') ? U.rich(r.body) : esc(revBrief(r))) + '</div>' + revTags(r) + revPoints(r) +
+      (r.blogUrl ? '<p class="mt16"><a class="more" href="' + esc(extUrl(r.blogUrl)) + '" target="_blank" rel="noopener">블로그 원문 보기 ›</a></p>' : '') +
       (function () { var f2 = U.facility(r.facilityId), ps = U.realPhotos(r); if (!ps.length && f2) ps = (f2.photos || []).slice(0, 3); return ps.length ? '<div class="photos">' + ps.map(function (p) { return U.img(p, r.title + ' 사진'); }).join('') + '</div>' : ''; })() +
       (f && f.visible !== false ? '<a class="linked" href="' + U.facUrl(f.id) + '">' + U.img(U.facPhoto(f), f.name) + '<span><small>진행 시설</small><strong>' + esc(f.name) + '</strong></span><span style="margin-left:auto;color:#767676">›</span></a>' : '') +
       '</div></div><div style="height:48px"></div>' + U.applySection('같은 고민이 있으시다면\n편하게 전화 주세요.', f && f.visible !== false ? f.type : r.type, '', f && f.visible !== false ? f.id : '');

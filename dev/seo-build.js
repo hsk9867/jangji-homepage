@@ -200,6 +200,11 @@ for (const f of facilities) {
     ((f.priceItems || []).length ? '<h2>가격 정보</h2><table><tbody>' + f.priceItems.map((p) => '<tr><th>' + esc(p.label) + '</th><td>' + esc(p.price) + '</td></tr>').join('') + '</tbody></table>' : '') +
     (f.comment ? '<h2>' + (f.featured ? '배웅 답사 메모' : '시설 안내') + '</h2><p>' + esc(plain(f.comment)) + '</p>' : '') +
     ((f.tags || []).length ? '<p>' + f.tags.map((x) => '#' + esc(x)).join(' ') + '</p>' : '') +
+    (() => {   /* 2026-12-12 장점·주의할 점 (관리자 값 → 없으면 기본값) */
+      const p = Array.isArray(f.pros) || Array.isArray(f.cons) ? [f.pros || [], f.cons || []] : (window.FAC_POINTS_DEFAULT || {})[f.id] || [[], []];
+      return (p[0].length ? '<h2>장점</h2><ul>' + p[0].map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
+        (p[1].length ? '<h2>주의할 점</h2><ul>' + p[1].map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '');
+    })() +
     (revsOf(f).length ? '<h2>이 시설 상담·답사 이야기</h2><ul>' + revsOf(f).map(revLi).join('') + '</ul>' : '') +
     '<h2>같은 유형의 다른 시설</h2><ul>' + facsOf(f.type).filter((x) => x.id !== f.id).map(facLi).join('') + '</ul>';
   h = h.replace(/<main id="app">[\s\S]*?<\/main>/, '<main id="app"><div class="seo-fallback">' + NAV + body + CONTACT + '</div></main>');

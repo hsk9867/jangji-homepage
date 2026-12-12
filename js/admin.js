@@ -245,22 +245,31 @@
       '<div class="f"><label>경도</label><input type="text" name="lng" inputmode="decimal" value="' + esc(f.lng || '') + '" placeholder="127.3242272"></div></div>' +
       '<small style="display:block;margin:-6px 0 10px;color:#777">구글 지도에서 시설 위치를 마우스 오른쪽 클릭하면 맨 위에 숫자 두 개(위도, 경도)가 나옵니다. 그 값을 넣으면 시설 페이지에 지도가 나오고, 비우면 지도가 숨겨집니다.</small>' +
       '<div class="f"><label>가격 안내</label><input type="text" name="price" value="' + esc(f.price) + '" placeholder="예: 1위 300만원~ / 상담 시 안내"></div>' +
-      '<div class="f"><label>블로그 답사기 주소</label><input type="url" name="blogUrl" value="' + esc(f.blogUrl || '') + '" placeholder="https://blog.naver.com/baewoong0816/..."><small>시설 페이지 「답사 후기」 버튼이 이 주소로 연결됩니다. 비워 두면 이 시설 상담 후기, 없으면 배웅 블로그에서 시설 이름으로 검색한 결과로 연결됩니다.</small></div>' +
+      '<div class="f"><label>블로그 답사기 주소</label><input type="text" name="blogUrl" inputmode="url" value="' + esc(f.blogUrl || '') + '" placeholder="https://blog.naver.com/baewoong0816/..."><a href="#" class="blog-open" style="display:inline-block;margin:6px 0 2px;font-size:13px;font-weight:600">이 주소 새 창에서 열어 보기 ›</a><small>시설 페이지 「답사 후기」 버튼이 이 주소로 연결됩니다. 비워 두면 이 시설 상담 후기, 없으면 배웅 블로그에서 시설 이름으로 검색한 결과로 연결됩니다.</small></div>' +
       '<div class="f"><label>특징 태그</label><input type="text" name="tags" value="' + esc((f.tags || []).join(', ')) + '" placeholder="쉼표로 구분: 주차 편리, 가족목 가능"></div>' +
       '<div class="f"><label>가격표 (한 줄에 하나: 상품 | 가격)</label><textarea name="priceItems" rows="5" placeholder="봉안당 일반실 | 190만원~">' + esc((f.priceItems || []).map(function (x) { return x.label + ' | ' + x.price; }).join('\n')) + '</textarea></div>' +
       '<div class="f"><label>키워드 (카드에 보이는 말, 3개 정도)</label><input type="text" name="keywords" value="' + esc((f.keywords || []).join(', ')) + '" placeholder="쉼표로 구분: 경치가 좋아요, 조용해요, 주차가 편해요"></div>' +
       '<div class="f"><label>답사 메모</label><textarea name="comment" placeholder="직접 가 보고 느낀 점, 진입로, 주차, 분위기 등">' + esc(f.comment) + '</textarea></div>' +
+      /* 2026-12-12 장점·주의할 점: 저장한 적 없는 시설은 기본 문구(js/defaults.js FAC_POINTS_DEFAULT)를 채워 보여 준다 */
+      (function () { var dp = (window.FAC_POINTS_DEFAULT || {})[f.id] || [[], []], saved = Array.isArray(f.pros) || Array.isArray(f.cons);
+        var pr = saved ? f.pros || [] : dp[0], co = saved ? f.cons || [] : dp[1];
+        return '<div class="f"><label>장점 (한 줄에 하나씩)</label><textarea name="pros" rows="5" data-no-rich="1" placeholder="예: 주차장이 넓습니다">' + esc(pr.join('\n')) + '</textarea></div>' +
+          '<div class="f"><label>주의할 점 (한 줄에 하나씩)</label><textarea name="cons" rows="5" data-no-rich="1" placeholder="예: 관리비가 따로 있습니다">' + esc(co.join('\n')) + '</textarea><small>시설 페이지 「장점과 주의할 점」에 나옵니다. 두 칸을 모두 비우면 숨겨집니다.</small></div>'; })() +
       '<label class="chk"><input type="checkbox" name="featured"' + (f.featured ? ' checked' : '') + '>첫 화면에 추천 시설로 보이기</label>' +
       '<label class="chk"><input type="checkbox" name="visible"' + (f.visible !== false ? ' checked' : '') + '>홈페이지에 공개</label>' +
       (f.sample ? '<div class="warn">예시로 넣어 둔 시설입니다. 내용을 고쳐 저장하면 예시 표시가 사라집니다.</div>' : '');
     openPanel(orig ? '시설 수정' : '시설 추가', html, function (p) {
       photoEditor(p.querySelector('#ph-host'), f.photos, function () {});
+      var bo = p.querySelector('.blog-open');
+      if (bo) bo.onclick = function (e) { e.preventDefault(); var u = fixUrl(val(p, 'blogUrl')); if (!u) { alert('주소를 먼저 넣어 주세요.'); return; } window.open(u, '_blank', 'noopener'); };
     }, {
       okLabel: '저장하고 사이트에 반영',
       ok: function (close) {
         var p = document.querySelector('.panel');
         f.type = val(p, 'type'); f.name = val(p, 'name'); f.area = val(p, 'area'); f.operator = val(p, 'operator'); f.address = val(p, 'address');
-        f.price = val(p, 'price'); f.blogUrl = val(p, 'blogUrl'); f.comment = val(p, 'comment'); f.featured = val(p, 'featured'); f.visible = val(p, 'visible');
+        f.price = val(p, 'price'); f.blogUrl = fixUrl(val(p, 'blogUrl'));
+        f.pros = String(val(p, 'pros') || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+        f.cons = String(val(p, 'cons') || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); f.comment = val(p, 'comment'); f.featured = val(p, 'featured'); f.visible = val(p, 'visible');
         var la = parseFloat(val(p, 'lat')), ln = parseFloat(val(p, 'lng'));
         if (la >= 33 && la <= 39 && ln >= 124 && ln <= 132) { f.lat = la; f.lng = ln; } else { delete f.lat; delete f.lng; }
         f.tags = val(p, 'tags').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
@@ -473,6 +482,12 @@
     });
   }
   function fText(label, obj, k, ph, help) { return '<div class="f"><label>' + label + '</label><input type="text" data-k="' + k + '" value="' + esc(obj[k] || '') + '" placeholder="' + esc(ph || '') + '">' + (help ? '<small>' + help + '</small>' : '') + '</div>'; }
+  /* 2026-12-12: 'blog.naver.com/…' 처럼 https:// 없이 넣은 주소는 앞에 붙여 저장 (없으면 사이트 안 주소로 읽혀 열리지 않음) */
+  function fixUrl(u) {
+    u = String(u || '').trim();
+    if (u && !/^(https?:)?\/\//i.test(u) && !/^(review|facility)[\w-]*\.html/i.test(u) && /^[\w-]+(\.[\w-]+)+(\/|$|\?)/.test(u)) u = 'https://' + u;
+    return u;
+  }
   function fArea(label, obj, k, help, kind, h) {
     var v = kind === 'lines' ? (obj[k] || []).join('\n') : kind === 'pairs' ? pairsToLines(obj[k]) : (obj[k] || '');
     return '<div class="f"><label>' + label + '</label><textarea data-k="' + k + '"' + (kind ? ' data-kind="' + kind + '"' : '') + (h ? ' style="min-height:' + h + 'px"' : '') + '>' + esc(v) + '</textarea>' + (help ? '<small>' + help + '</small>' : '') + '</div>';
