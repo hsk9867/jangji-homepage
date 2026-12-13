@@ -130,6 +130,7 @@
   function revTags(r) {
     var t = Array.isArray(r.tags) ? r.tags : ((window.REV_TAGS_DEFAULT || {})[r.id] || (REV_BRIEF[r.id] ? REV_BRIEF[r.id][1] : []));
     if (!t.length) { var f = U.facility(r.facilityId); if (f) t = (f.keywords && f.keywords.length ? f.keywords : (f.tags || [])); }
+    /* 2026-12-13: 쉼표 대신 #으로 이어 적은 태그도 하나씩 나눔 */ t = [].concat.apply([], t.map(function (x) { return String(x).split(/[#,，]/); })).map(function (x) { return x.trim(); }).filter(Boolean);
     return t.length ? '<div class="rtags">' + t.slice(0, 5).map(function (x) { return '<span>#' + esc(x) + '</span>'; }).join('') + '</div>' : '';
   }
   function hl(s) { return esc(s).replace(/\*\*([\s\S]+?)\*\*/g, '<mark class="hl">$1</mark>').replace(/__([\s\S]+?)__/g, '<u class="rt-u">$1</u>').replace(/==([\s\S]+?)==/g, '<span class="rt-dk">$1</span>'); }
@@ -628,7 +629,9 @@
     })();
     window.CONTACT_QUERY = '?type=' + f.type + '&facility=' + encodeURIComponent(f.id);
     var photos = (f.photos && f.photos.length) ? f.photos : [U.typeImg(f.type)];
-    var revs = U.visibleReviews().filter(function (r) { return r.facilityId === f.id; });
+    /* 2026-12-13: 시설의 '답사 후기' 주소 칸에 우리 사이트 후기(review.html?id=…)를 넣은 경우에도 그 후기를 이 시설 이야기에 보여 줌 */
+    var linked = (String(f.blogUrl || '').match(/review[.]html[?]id=([A-Za-z0-9_-]+)/) || [])[1];
+    var revs = U.visibleReviews().filter(function (r) { return r.facilityId === f.id || (linked && r.id === linked); });
     var q = encodeURIComponent(f.address && f.address.length > 8 ? f.address : f.name);
     var rows = [['유형', U.typeNames(f)], ['지역', f.area], ['주소', f.address], ['사용료', f.price ? '<b class="pmin">' + esc(f.price) + '</b>' : '상담 시 안내']].filter(function (r) { return r[1]; });
     var pi = f.priceItems || [];
@@ -650,7 +653,7 @@
         (f.comment ? '<div class="comment"><strong>' + (f.featured ? '배웅 답사 메모' : '시설 안내') + '</strong>' + U.rich(f.comment) + '</div>' : '') + facPoints(f) +
         (f.lat && f.lng ? '<section class="floc" aria-label="위치 정보"><h3>위치 정보</h3><p class="addr">' + esc(f.address || '') + '</p><div id="fmap" class="fmap"></div><a class="more" href="https://map.naver.com/p/search/' + q + '" target="_blank" rel="noopener">네이버 지도에서 크게 보기</a></section>' : '') +
         '<section class="frev" id="frev" aria-label="고객 리뷰"></section>' +
-        (revs.length ? '<div class="sec-head" style="margin-top:36px"><div class="tx"><h2>이 시설 상담·답사 이야기</h2></div></div><div class="rev-grid">' + revs.map(U.revCard).join('') + '</div>' + revs.map(function (r) { return revPoints(r, revs.length > 1 ? r.title : ''); }).join('') : '') +
+        (revs.length ? '<div class="sec-head" style="margin-top:36px"><div class="tx"><h2>이 시설 상담·답사 이야기</h2></div></div><div class="rev-grid">' + revs.map(U.revCard).join('') + '</div>' : '') +
       '</div><div><div class="side-cta"><h3>이 시설, 상담받아 보십시오</h3><p>현재 선택할 수 있는 자리와 정확한 비용, 동행 답사 일정을 안내해 드립니다. 주말 답사도 무료입니다.</p>' +
         '<a class="btn btn-main btn-block" href="' + U.telHref(C.site.phone) + '">' + I.phone + '이 시설로 문의하기</a>' +
         (C.site.kakao ? '<a class="btn btn-kakao btn-block" href="' + esc(C.site.kakao) + '" target="_blank" rel="noopener">' + I.kakao + '카카오톡 상담</a>' : '') +

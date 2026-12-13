@@ -181,7 +181,7 @@ for (const file of Object.keys(META)) {
 /* ---------- 시설별 정적 페이지 facility-<id>.html (facility.html 을 본뜨고 내용·제목·구조화 데이터를 미리 넣음) ---------- */
 for (const old of fs.readdirSync(ROOT).filter((n) => /^facility-[a-zA-Z0-9_-]+\.html$/.test(n))) fs.unlinkSync(path.join(ROOT, old));   /* 숨긴·지운 시설 정리 */
 const tpl = fs.readFileSync(path.join(ROOT, 'facility.html'), 'utf8');
-const revsOf = (f) => reviews.filter((r) => r.facilityId === f.id);
+const revsOf = (f) => { const linked = (String(f.blogUrl || '').match(/review[.]html[?]id=([A-Za-z0-9_-]+)/) || [])[1]; return reviews.filter((r) => r.facilityId === f.id || (linked && r.id === linked)); };
 for (const f of facilities) {
   const t = types[f.type] || {}, url = ABS(facPage(f));
   const area = [f.area, SHORT[f.type]].filter(Boolean).join(' ');

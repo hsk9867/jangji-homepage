@@ -343,7 +343,7 @@
         var p = document.querySelector('.panel');
         r.type = val(p, 'type'); r.facilityId = val(p, 'facilityId'); r.title = val(p, 'title'); r.author = val(p, 'author');
         r.date = val(p, 'date'); r.body = val(p, 'body'); r.summary = val(p, 'summary'); r.blogUrl = val(p, 'blogUrl'); r.featured = val(p, 'featured'); r.visible = val(p, 'visible');
-        r.tags = String(val(p, 'tags') || '').split(/[,，]/).map(function (x) { return x.replace(/^#/, '').trim(); }).filter(Boolean).slice(0, 5);
+        r.tags = String(val(p, 'tags') || '').split(/[#,，]/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 5);
         if (!r.title || !r.body) { toast('제목과 내용을 입력해 주세요.', true); return; }
         delete r.sample;
         var prev = clone(c.reviews);
