@@ -67,6 +67,9 @@ h2 { font-size: 20px; margin: 0 0 4px; }
 .item .tx { flex: 1; min-width: 0; }
 .item .tx b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .item .tx small { color: var(--ink2); font-size: 13px; }
+.item .ord { display: flex; gap: 4px; flex: none; }
+.item .ord .btn { min-width: 36px; padding-left: 0; padding-right: 0; }
+.item .ord .btn:disabled { opacity: .3; }
 .lb { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin-right: 4px; background: var(--gs); color: var(--gd); }
 .lb.hide { background: #eee; color: #777; }
 .lb.sample { background: #fff1d6; color: #8a5a00; }
@@ -187,9 +190,9 @@ h2 { font-size: 20px; margin: 0 0 4px; }
   <div class="savebar hidden" id="savebar"><div class="in"><span class="msg" id="save-msg">변경 사항이 없습니다.</span><button class="btn" id="preview">미리보기</button><button class="btn pri" id="save">저장하기</button></div></div>
 </div>
 
-<script src="js/blog-content.js?v=20261213c"></script>
-<script src="js/defaults.js?v=20261213c"></script>
+<script src="js/blog-content.js?v=20261216a"></script>
+<script src="js/defaults.js?v=20261216a"></script>
 <script>document.write('<script src="data/content.js?t=' + Date.now() + '"><\/script>');</script>
-<script src="js/admin.js?v=20261213c"></script>
+<script src="js/admin.js?v=20261216a"></script>
 </body>
 </html>

@@ -216,18 +216,26 @@
   function renderFacilities() {
     var c = state.content;
     var list = c.facilities.filter(function (f) { return !state.facFilter || f.type === state.facFilter; });
-    view.innerHTML = '<h2>답사 시설</h2><p class="help">답사한 수목장·납골당·매장묘를 사진과 함께 올립니다. 첫 번째 사진이 대표 사진이 됩니다. "메인 추천"을 켜면 첫 화면에 나옵니다.</p>' +
+    view.innerHTML = '<h2>답사 시설</h2><p class="help">답사한 수목장·납골당·매장묘를 사진과 함께 올립니다. 첫 번째 사진이 대표 사진이 됩니다. "메인 추천"을 켜면 첫 화면에 나옵니다.<br><b>▲▼ 버튼으로 순서를 바꾸면 사이트 목록도 같은 순서로 바뀌고 바로 저장됩니다.</b></p>' +
       '<div class="bar"><div class="chips" id="fac-chips"><button class="chip' + (!state.facFilter ? ' on' : '') + '" data-t="">전체 ' + c.facilities.length + '</button>' +
       TYPE_KEYS.map(function (k) { return '<button class="chip' + (state.facFilter === k ? ' on' : '') + '" data-t="' + k + '">' + typeName(k) + ' ' + c.facilities.filter(function (f) { return f.type === k; }).length + '</button>'; }).join('') +
       '</div><span style="flex:1"></span><button class="btn pri" id="fac-add">＋ 시설 추가</button></div>' +
-      '<div class="list">' + (list.length ? list.map(function (f) {
+      '<div class="list">' + (list.length ? list.map(function (f, i) {
         return '<div class="item"><div class="th" style="' + bg((f.photos && f.photos[0]) || (D.types[f.type] || {}).image || 'img/hero.jpg') + '"></div><div class="tx"><b>' + esc(f.name || '(이름 없음)') + '</b><small>' +
           '<span class="lb">' + typeName(f.type) + '</span>' + (f.featured ? '<span class="lb star">메인 추천</span>' : '') + (f.visible === false ? '<span class="lb hide">숨김</span>' : '') + (f.sample ? '<span class="lb sample">예시</span>' : '') +
-          esc(f.area || '') + ' · 사진 ' + (f.photos || []).length + '장</small></div><button class="btn sm" data-edit="' + esc(f.id) + '">수정</button></div>';
+          esc(f.area || '') + ' · 사진 ' + (f.photos || []).length + '장</small></div><span class="ord"><button class="btn sm" data-mv="-1" data-id="' + esc(f.id) + '" aria-label="위로"' + (i ? '' : ' disabled') + '>▲</button><button class="btn sm" data-mv="1" data-id="' + esc(f.id) + '" aria-label="아래로"' + (i < list.length - 1 ? '' : ' disabled') + '>▼</button></span><button class="btn sm" data-edit="' + esc(f.id) + '">수정</button></div>';
       }).join('') : '<div class="empty">등록된 시설이 없습니다. "＋ 시설 추가"를 눌러 주세요.</div>') + '</div>';
     $('fac-chips').onclick = function (e) { var b = e.target.closest('.chip'); if (b) { state.facFilter = b.dataset.t; renderFacilities(); } };
     $('fac-add').onclick = function () { editFacility(null); };
     view.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { editFacility(b.dataset.edit); }; });
+    /* 2026-12-16: 순서 바꾸기 — 지금 보이는 목록(유형 필터)에서 바로 위·아래 시설과 자리를 바꿈. 사이트 목록은 이 배열 순서를 따름 */
+    view.querySelectorAll('[data-mv]').forEach(function (b) { b.onclick = function () {
+      var all = c.facilities, me = all.filter(function (f) { return f.id === b.dataset.id; })[0], other = list[list.indexOf(me) + Number(b.dataset.mv)];
+      if (!me || !other) return;
+      var p1 = all.indexOf(me), p2 = all.indexOf(other); all[p1] = other; all[p2] = me;
+      renderFacilities(); setDirty(true);
+      clearTimeout(state.ordTimer); state.ordTimer = setTimeout(function () { save(); }, 800);
+    }; });
   }
   function editFacility(id) {
     var c = state.content;
@@ -360,7 +368,7 @@
 
   /* ---------- 탭: 공지사항 (2026-11-17) ---------- */
   /* ---------- 탭: 화장장 (2026-11-30) — 화장장 예약 안내 페이지의 전국 화장시설 목록 ---------- */
-  var CREM_SIDO = ['서울', '부산', '대구', '인천', '전남광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '경북', '경남', '제주'];
+  var CREM_SIDO = ['경기', '서울', '인천', '강원', '충북', '충남', '세종', '대전', '부산', '전북', '경북', '대구', '전남광주', '경남', '울산', '제주'];
   function renderCrem() {
     var c = state.content;
     if (!Array.isArray(c.crematoriums)) {

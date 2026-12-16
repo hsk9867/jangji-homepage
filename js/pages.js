@@ -559,7 +559,9 @@
     var saved = (window.SITE_CONTENT || {}).crematoriums;   /* 관리자 '화장장' 탭에서 저장한 목록이 우선 */
     (Array.isArray(saved) && saved.length ? Promise.resolve({ items: saved, asOf: String((window.SITE_CONTENT || {}).savedAt || '').slice(0, 10) }) :
       fetch('data/crematoriums.json?t=' + Math.floor(Date.now() / 3600000)).then(function (r) { if (!r.ok) throw 0; return r.json(); })).then(function (d) {
-      data = d.items || [];
+      var SIDO_ORDER = ['경기', '서울', '인천', '강원', '충북', '충남', '세종', '대전', '부산', '전북', '경북', '대구', '전남광주', '경남', '울산', '제주'];   /* 2026-12-16 고객 요청 순서, 전체 보기도 경기부터 */
+      var so = function (s0) { var i = SIDO_ORDER.indexOf(s0); return i < 0 ? 99 : i; };
+      data = (d.items || []).map(function (r, i) { return [r, i]; }).sort(function (a, b) { return so(a[0].sido) - so(b[0].sido) || a[1] - b[1]; }).map(function (x) { return x[0]; });
       var sidos = []; data.forEach(function (r) { if (sidos.indexOf(r.sido) < 0) sidos.push(r.sido); });
       sido.innerHTML = '<option value="">시·도 전체</option>' + sidos.map(function (s0) { return '<option value="' + esc(s0) + '">' + esc(s0) + '</option>'; }).join('');
       document.getElementById('cremSrc').textContent = d.asOf ? d.asOf + ' 기준' : '';
@@ -593,7 +595,7 @@
     ];
     var CHECKS = ['가족 협의 완료', '새 안장지 계약 (파묘 전)', '개장 허가증 수령', '업체 계약·날짜 확정', '화장장 예약 (2~5일 전)', '개토제 준비물', '당일 참석 인원 공유'];
     el.innerHTML =
-      '<section class="sub-hero" style="' + U.bg(U.typeImg('ijang')) + '"><div class="wrap"><div class="crumb">장지 안내</div><h1>조상님을\n새 자리로 정중하게</h1><p>개장 신고부터 화장장 예약, 봉안까지 함께합니다</p><a class="btn btn-line mt16" href="contact.html?type=ijang">이장·개장 상담 신청</a></div></section>' +
+      '<section class="sub-hero" style="' + U.bg(U.typeImg('ijang')) + '"><div class="wrap"><div class="crumb">장지 안내</div><h1>조상님을\n새 자리로 정중하게</h1><p>개장 신고부터 화장장 예약, 봉안까지 함께합니다</p><a class="btn btn-line mt16" href="' + U.telHref(C.site.phone) + '">이장·개장 전화 상담</a></div></section>' +
       '<section class="sec"><div class="wrap"><div class="intro-grid"><div><span class="pill">' + esc(U.introLabel('ijang', t)) + '</span><p class="lead">묘를 열어 유골을 수습하고 새 장지로 옮겨 모시는 일입니다. 배웅이 개장 신고부터 안치까지 전 과정을 대행합니다.</p>' +
         '<div class="pc mt24"><div><h3>이런 경우 상담받으십시오</h3><ul>' + list(t.reasons) + '</ul></div></div></div>' +
         '<div class="price-box"><span class="tg">' + esc(t.priceTag || '') + '</span><span class="lb">비용 안내</span><span class="v">' + esc(t.price) + '</span><small>분묘 수와 장비 진입 여부에 따라 달라집니다.</small>' +
@@ -882,7 +884,7 @@
       '<div class="d-tags mt16"><span class="ty">' + esc(U.SHORT[r.type]) + ' 상담</span>' + U.sampleTag(r) + '</div>' +
       '<h1>' + esc(r.title) + '</h1><div class="who">' + esc(r.author || '고객') + ' · ' + U.fmtDate(r.date) + '</div>' +
       '<div class="body">' + (revEdited(r) || /\*\*|__|==|\^\^/.test(r.body || '') ? U.rich(r.body) : esc(revBrief(r))) + '</div>' + revTags(r) + revPoints(r) +
-      (r.blogUrl ? '<p class="mt16"><a class="more" href="' + esc(extUrl(r.blogUrl)) + '" target="_blank" rel="noopener">블로그 원문 보기 ›</a></p>' : '') +
+      /* 2026-12-16 고객 요청: 블로그 원문 보기 삭제 */
       (function () { var f2 = U.facility(r.facilityId), ps = U.realPhotos(r); if (!ps.length && f2) ps = (f2.photos || []).slice(0, 3); return ps.length ? '<div class="photos">' + ps.map(function (p) { return U.img(p, r.title + ' 사진'); }).join('') + '</div>' : ''; })() +
       (f && f.visible !== false ? '<a class="linked" href="' + U.facUrl(f.id) + '">' + U.img(U.facPhoto(f), f.name) + '<span><small>진행 시설</small><strong>' + esc(f.name) + '</strong></span><span style="margin-left:auto;color:#767676">›</span></a>' : '') +
       '</div></div><div style="height:48px"></div>' + U.applySection('같은 고민이 있으시다면\n편하게 전화 주세요.', f && f.visible !== false ? f.type : r.type, '', f && f.visible !== false ? f.id : '');

@@ -8,7 +8,7 @@
       logo: 'img/logo-h.png',
       slogan: '장지 안심 동행 서비스',
       phone: '070-7621-4444',
-      hours: '연중무휴 상담 · 주말 동행 답사 가능',
+      hours: '연중무휴 · 주말 동행 답사',
       kakao: 'https://pf.kakao.com/_mYSxon/chat',
       blogUrl: 'https://blog.naver.com/baewoong0816',
       supportFormUrl: 'https://naver.me/G28Gr3bM',
@@ -16,7 +16,7 @@
       naverMapKey: '', /* 네이버 클라우드 Maps(Dynamic Map) 클라이언트 ID. 비우면 시설 상세 지도가 OpenStreetMap 으로 나옵니다. */
       notifyEmail: '',
       bizName: '주식회사 배웅',
-      bizDesc: '장례 토탈컨설팅 · 수목장 안내 · 계약대행 서비스',
+      bizDesc: '장례 토탈컨설팅 · 납골당 · 수목장 · 공원묘지',
       ceo: '최세일',
       bizNo: '755-86-02567',
       mailOrderNo: '',
