@@ -274,7 +274,7 @@
       /* 10. 유형별 추천 시설 */
       '<section class="sec sec-gray" id="facilities"><div class="wrap">' + head('직접 답사한 장지 시설', '', '<a class="more" href="facilities.html">전체 보기 ›</a>') +
         ['sumok', 'napgol', 'maejang'].map(function (k) {
-          var l = U.visibleFacilities(k).filter(function (f) { return (f.photos || []).length; }).sort(function (x, y) { return (y.type === k) - (x.type === k) || (!!y.featured) - (!!x.featured); }).slice(0, 8);
+          var l = U.visibleFacilities(k).filter(function (f) { return (f.photos || []).length; }).map(function (f, i) { return [f, i]; }).sort(function (x, y) { return (!!y[0].featured) - (!!x[0].featured) || x[1] - y[1]; }).map(function (x) { return x[0]; }).slice(0, 8);   /* 2026-12-17: 관리자 순서 그대로(메인 추천 먼저) */
           if (!l.length) return '';
           return '<div class="type-block">' + head('<span class="dot-ic">' + typeIcon[k] + '</span>' + esc(U.SHORT[k]) + ' 추천', '', '<a class="more" href="search.html?type=' + k + '">더 보기 ›</a>') + U.rail(l.map(U.facCard).join('')) + '</div>';
         }).join('') + '</div></section>' +

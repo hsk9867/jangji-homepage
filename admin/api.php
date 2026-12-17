@@ -153,6 +153,8 @@ function sanitizeContent(array $c): array {
                 $o['keywords'] = array_values(array_filter(array_map(function ($v) { return cleanStr($v, 24); }, array_slice(is_array($x['keywords'] ?? null) ? $x['keywords'] : [], 0, 6)), 'strlen'));
                 if (is_array($x['types'] ?? null)) $o['types'] = array_slice(array_values(array_intersect(['sumok','napgol','maejang','ijang'], $x['types'])), 0, 4);
                 if (isset($x['religion'])) $o['religion'] = cleanStr($x['religion'], 40);
+                /* 2026-12-17 유형별 목록 순서 (관리자 ▲▼) */
+                if (is_array($x['ord'] ?? null)) { $od = []; foreach (['sumok','napgol','maejang','ijang'] as $tk) if (is_numeric($x['ord'][$tk] ?? null)) $od[$tk] = max(0, min(9999, (int)$x['ord'][$tk])); if ($od) $o['ord'] = $od; }
                 /* 2026-12-12 장점·주의할 점 (한 줄에 하나) */
                 foreach (['pros', 'cons'] as $pk) if (is_array($x[$pk] ?? null)) $o[$pk] = array_values(array_filter(array_map(function ($v) { return cleanStr($v, 200); }, array_slice($x[$pk], 0, 12)), 'strlen'));
                 $lat = is_numeric($x['lat'] ?? null) ? (float)$x['lat'] : 0.0;

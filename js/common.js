@@ -81,7 +81,10 @@
   }
   /* 복수 유형(types) 시설도 각 유형 목록에 함께 나옵니다 */
   function hasType(f, type) { return !type || f.type === type || (f.types || []).indexOf(type) >= 0; }
-  function visibleFacilities(type) { return C.facilities.filter(function (f) { return f.visible !== false && hasType(f, type); }); }
+  /* 2026-12-17: 유형별 순서 = 관리자 ▲▼ 로 정한 f.ord[유형] (없으면 저장 순서) */
+  function ordOf(f, type) { return f.ord && typeof f.ord[type] === 'number' ? f.ord[type] : 1e6; }
+  function byTypeOrder(list, type) { return !type ? list : list.map(function (f, i) { return [f, i]; }).sort(function (a, b) { return ordOf(a[0], type) - ordOf(b[0], type) || a[1] - b[1]; }).map(function (x) { return x[0]; }); }
+  function visibleFacilities(type) { return byTypeOrder(C.facilities.filter(function (f) { return f.visible !== false && hasType(f, type); }), type); }
   function visibleReviews(type) {
     return C.reviews.filter(function (r) { return r.visible !== false && (!type || r.type === type); })
       .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });

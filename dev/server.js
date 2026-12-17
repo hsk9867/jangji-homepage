@@ -20,7 +20,7 @@ const writeJson = (f, v) => { fs.mkdirSync(path.dirname(f), { recursive: true })
 const hash = (pw, salt) => crypto.createHash('sha256').update(salt + pw).digest('hex');
 
 function body(req) {
-  return new Promise((ok) => { let b = ''; req.on('data', (c) => { b += c; }); req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch (e) { ok({}); } }); });
+  return new Promise((ok) => { let b = ''; req.on('data', (c) => { b += c; }); req.on('end', () => { try { const m = /name="json"\r\n\r\n([\s\S]*?)\r\n--/.exec(b); ok(JSON.parse(m ? m[1] : (b || '{}'))); } catch (e) { ok({}); } }); });   /* admin.js 는 multipart 'json' 필드로 보냄 */
 }
 function cookie(req) { const m = /JANGJIDEV=([a-f0-9]+)/.exec(req.headers.cookie || ''); return m ? m[1] : ''; }
 

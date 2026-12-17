@@ -215,10 +215,14 @@
   /* ---------- 탭: 답사 시설 ---------- */
   function renderFacilities() {
     var c = state.content;
-    var list = c.facilities.filter(function (f) { return !state.facFilter || f.type === state.facFilter; });
-    view.innerHTML = '<h2>답사 시설</h2><p class="help">답사한 수목장·납골당·매장묘를 사진과 함께 올립니다. 첫 번째 사진이 대표 사진이 됩니다. "메인 추천"을 켜면 첫 화면에 나옵니다.<br><b>▲▼ 버튼으로 순서를 바꾸면 사이트 목록도 같은 순서로 바뀌고 바로 저장됩니다.</b></p>' +
+    var ft = state.facFilter;
+    var hasT = function (f, k) { return f.type === k || (f.types || []).indexOf(k) >= 0; };
+    /* 2026-12-17: 유형을 고르면 사이트와 똑같이 여러 유형 시설도 포함하고, 그 유형의 순서(f.ord[유형])대로 보여 줌 */
+    var list = !ft ? c.facilities.slice() : c.facilities.filter(function (f) { return hasT(f, ft); }).map(function (f, i) { return [f, i]; })
+      .sort(function (a, b) { var x = a[0].ord && typeof a[0].ord[ft] === 'number' ? a[0].ord[ft] : 1e6, y = b[0].ord && typeof b[0].ord[ft] === 'number' ? b[0].ord[ft] : 1e6; return x - y || a[1] - b[1]; }).map(function (x) { return x[0]; });
+    view.innerHTML = '<h2>답사 시설</h2><p class="help">답사한 수목장·납골당·매장묘를 사진과 함께 올립니다. 첫 번째 사진이 대표 사진이 됩니다. "메인 추천"을 켜면 첫 화면에 나옵니다.<br><b>순서 바꾸기: 위에서 수목장·봉안당·공원묘지 중 하나를 누른 뒤 ▲▼ 를 누르세요. 그 유형 목록(사이트 목록·장지 찾기·첫 화면)이 이 순서대로 나오고 바로 저장됩니다.</b> 여러 유형에 함께 들어간 시설은 유형마다 따로 순서를 정할 수 있습니다.</p>' +
       '<div class="bar"><div class="chips" id="fac-chips"><button class="chip' + (!state.facFilter ? ' on' : '') + '" data-t="">전체 ' + c.facilities.length + '</button>' +
-      TYPE_KEYS.map(function (k) { return '<button class="chip' + (state.facFilter === k ? ' on' : '') + '" data-t="' + k + '">' + typeName(k) + ' ' + c.facilities.filter(function (f) { return f.type === k; }).length + '</button>'; }).join('') +
+      TYPE_KEYS.map(function (k) { return '<button class="chip' + (state.facFilter === k ? ' on' : '') + '" data-t="' + k + '">' + typeName(k) + ' ' + c.facilities.filter(function (f) { return hasT(f, k); }).length + '</button>'; }).join('') +
       '</div><span style="flex:1"></span><button class="btn pri" id="fac-add">＋ 시설 추가</button></div>' +
       '<div class="list">' + (list.length ? list.map(function (f, i) {
         return '<div class="item"><div class="th" style="' + bg((f.photos && f.photos[0]) || (D.types[f.type] || {}).image || 'img/hero.jpg') + '"></div><div class="tx"><b>' + esc(f.name || '(이름 없음)') + '</b><small>' +
@@ -232,7 +236,8 @@
     view.querySelectorAll('[data-mv]').forEach(function (b) { b.onclick = function () {
       var all = c.facilities, me = all.filter(function (f) { return f.id === b.dataset.id; })[0], other = list[list.indexOf(me) + Number(b.dataset.mv)];
       if (!me || !other) return;
-      var p1 = all.indexOf(me), p2 = all.indexOf(other); all[p1] = other; all[p2] = me;
+      if (ft) { var a2 = list.slice(), i1 = a2.indexOf(me), i2 = a2.indexOf(other); a2[i1] = other; a2[i2] = me; a2.forEach(function (f, n) { f.ord = Object.assign({}, f.ord || {}); f.ord[ft] = n; }); }
+      else { var p1 = all.indexOf(me), p2 = all.indexOf(other); all[p1] = other; all[p2] = me; }
       renderFacilities(); setDirty(true);
       clearTimeout(state.ordTimer); state.ordTimer = setTimeout(function () { save(); }, 800);
     }; });

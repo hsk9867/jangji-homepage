@@ -153,6 +153,7 @@ function sanitizeContent(c) {
         o.keywords = cleanList(x.keywords, 6, 24);
         if (Array.isArray(x.types)) o.types = x.types.filter(k => TYPE_KEYS.includes(k)).slice(0, 4);
         if (x.religion != null) o.religion = cleanStr(x.religion, 40);
+        if (x.ord && typeof x.ord === 'object') { const od = {}; for (const tk of TYPE_KEYS) { const n = Number(x.ord[tk]); if (x.ord[tk] != null && Number.isFinite(n)) od[tk] = Math.max(0, Math.min(9999, Math.round(n))); } if (Object.keys(od).length) o.ord = od; }
         const lat = Number(x.lat), lng = Number(x.lng);
         if (lat >= 33 && lat <= 39 && lng >= 124 && lng <= 132) { o.lat = Math.round(lat * 1e7) / 1e7; o.lng = Math.round(lng * 1e7) / 1e7; }
         for (const pk of ['pros', 'cons']) if (Array.isArray(x[pk])) o[pk] = cleanList(x[pk], 12, 200);
