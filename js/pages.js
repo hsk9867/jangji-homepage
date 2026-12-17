@@ -419,12 +419,22 @@
 
   /* ---------- 장지 찾기·비교 (수목장·봉안당·매장묘) ---------- */
   function areaKey(a) { a = String(a || '').replace(/\(.*\)$/, '').trim(); var k = /^경기/.test(a) ? a.replace(/^경기도?\s*/, '').split(' ')[0].replace(/(..)[시군]$/, '$1') : a; return k === '광주' ? '경기 광주' : k; }   /* 2026-12-02: 광주광역시와 헷갈리지 않게 '경기 광주' */   /* '경기도 고양시 일산'·'경기 고양(일산)' → 고양 */
+  /* 2026-12-17: 지역 필터는 권역(경기 동부·서부·남부·북부 등)으로 묶음. 관리자 '지역' 칸에 권역을 적으면 그 값, 아니면 고객 엑셀 '시설별 권역' 표를 따름 */
+  var ZONE_ORDER = ['서울', '경기 북부', '경기 남부', '경기 동부', '경기 서부', '인천·강화', '부산'];
+  var ZONE_BY_ID = { muryang: '경기 동부', yangji: '경기 남부', cheongsol: '경기 서부', gonggam: '경기 북부', jayeonae: '경기 북부', naraewon: '경기 남부', galwolsa: '경기 동부', geumodongji: '경기 남부', aegibong: '경기 서부', rodempark: '경기 남부', haneulsopung: '경기 북부', haneulgyedan: '경기 북부', evergreen: '경기 남부', munsusan: '경기 서부', ssanggyesa: '경기 서부', gwangneung: '경기 북부', seoho: '경기 남부', joongang: '경기 북부', sejong: '경기 동부', byeolbit: '부산', seohyeon: '경기 북부', bundanghue: '경기 동부', haneulan: '경기 북부', thecrest: '경기 북부', eden: '경기 동부', honorstone: '경기 남부', haneulmun: '경기 북부', obongjeongsa: '경기 남부', namseoul: '경기 동부', bundanghome: '경기 남부', doseongsa: '경기 북부', bongwonsa: '서울', utopia: '경기 남부', jangan: '경기 북부', tongillo: '경기 북부', paradise: '인천·강화', pajuchumo: '경기 북부', pureunsol: '경기 북부', mugunghwa: '경기 동부', sinsegye: '경기 북부', jahayeon: '경기 북부', elysium: '경기 동부', nakwonuijeongbu: '경기 북부', nakwon: '경기 북부', jahayeonpaldang: '경기 동부', jahayeonbundang: '경기 동부', bundangmemorial: '경기 남부', jahayeonpocheon: '경기 북부', hannam: '경기 동부' };
+  function zoneOf(f) {
+    var a = String(f.area || '').trim(), m = a.match(/^경기도?\s*([동서남북])부/);
+    if (m) return '경기 ' + m[1] + '부';
+    if (ZONE_ORDER.indexOf(a) >= 0) return a;
+    return ZONE_BY_ID[f.id] || areaKey(a);
+  }
   P.search = function (el) {
     var k = U.qs('type'); if (!C.types[k] || !SEARCH_TYPES.some(function (t) { return t[0] === k; })) k = 'sumok';
     var t = U.typeOf(k), all = U.visibleFacilities(k);
     setTitle(t.name + ' 찾기·비교');
     window.CONTACT_QUERY = '?type=' + k;
-    var areas = []; all.forEach(function (f) { var a = areaKey(f.area); if (a && areas.indexOf(a) < 0) areas.push(a); });
+    var areas = []; all.forEach(function (f) { var a = zoneOf(f); if (a && areas.indexOf(a) < 0) areas.push(a); });
+    areas.sort(function (a, b) { var x = ZONE_ORDER.indexOf(a), y = ZONE_ORDER.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
     var tagCount = {}; all.forEach(function (f) { (f.tags || []).forEach(function (x) { tagCount[x] = (tagCount[x] || 0) + 1; }); });
     var tags = Object.keys(tagCount).sort(function (a, b) { return tagCount[b] - tagCount[a]; }).slice(0, 8);
     var state = { area: '', tag: '', feat: false, q: '' }, picked = [];
@@ -442,7 +452,7 @@
 
     function filtered() {
       return all.filter(function (f) {
-        if (state.area && areaKey(f.area) !== state.area) return false;
+        if (state.area && zoneOf(f) !== state.area) return false;
         if (state.tag && (f.tags || []).indexOf(state.tag) < 0) return false;
         if (state.feat && !f.featured) return false;
         if (state.q && (f.name + ' ' + f.area + ' ' + (f.tags || []).join(' ') + ' ' + (f.keywords || []).join(' ')).indexOf(state.q) < 0) return false;
