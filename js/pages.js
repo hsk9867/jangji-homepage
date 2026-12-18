@@ -362,6 +362,20 @@
   };
 
   /* ---------- 장지 유형 (수목장·봉안당·공원묘지) ---------- */
+  /* 2026-12-18 안내 글 (js/guides.js) */
+  function guideUrl(g) { return 'guide-' + g.id + '.html'; }
+  function guideLinks(key) {
+    var gs = (window.GUIDES || []).filter(function (g) { return !key || (g.types || []).indexOf(key) >= 0 || !(g.types || []).length; });
+    return gs.length ? '<section class="sec"><div class="wrap">' + head('함께 읽어 보세요') + '<ul class="guide-links">' + gs.map(function (g) { return '<li><a href="' + guideUrl(g) + '"><b>' + esc(g.title) + '</b><small>' + esc(g.desc) + '</small></a></li>'; }).join('') + '</ul></div></section>' : '';
+  }
+  P.guide = function (el) {
+    var g = (window.GUIDES || []).filter(function (x) { return x.id === window.GUIDE_ID; })[0];
+    if (!g) { el.innerHTML = '<div class="wrap sec"><div class="empty">글을 찾을 수 없습니다. <a href="./"><b>홈으로</b></a></div></div>'; return; }
+    var others = (window.GUIDES || []).filter(function (x) { return x.id !== g.id; });
+    el.innerHTML = '<div class="wrap prose guide" style="padding:28px 20px 24px"><div class="crumb"><a href="./">홈</a> › 안내 글</div><h1>' + esc(g.title) + '</h1><p class="lead">' + esc(g.desc) + '</p>' + g.body + '</div>' +
+      (others.length ? '<section class="sec sec-gray"><div class="wrap">' + head('다른 안내 글') + '<ul class="guide-links">' + others.map(function (x) { return '<li><a href="' + guideUrl(x) + '"><b>' + esc(x.title) + '</b><small>' + esc(x.desc) + '</small></a></li>'; }).join('') + '</ul></div></section>' : '') +
+      U.applySection('궁금한 점은\n전화로 편하게 물어보세요.', (g.types || [])[0] || '');
+  };
   P.type = function (el) {
     var key = document.body.dataset.type, t = U.typeOf(key);
     ld(crumbs([['배웅', './'], [t.name, t.path]])); var fq0 = faqLd(t.faqs); if (fq0) ld(fq0);
@@ -385,6 +399,7 @@
         '<div class="fac-grid" id="facs"></div></div></section>' +
       (revs.length ? '<section class="sec"><div class="wrap">' + head(esc(U.SHORT[key]) + ' 상담·답사 이야기', '', '<a class="more" href="reviews.html?type=' + key + '">더 보기 ›</a>') + U.rail(revs.map(U.revCard).join(''), 'wide') + '</div></section>' : '') +
       ((t.faqs || []).length ? '<section class="sec sec-gray"><div class="wrap">' + head('자주 하는 질문') + U.faqHtml(t.faqs) + '</div></section>' : '') +
+      guideLinks(key) +
       U.applySection(U.SHORT[key] + ', 어디가 좋을지\n전화로 편하게 물어보세요.', key);
 
     function draw(area) {

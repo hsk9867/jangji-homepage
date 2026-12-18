@@ -1351,3 +1351,16 @@ html { scroll-behavior: smooth; }
 .apply .sec-head .tx { flex: 1 1 auto; width: 100%; }
 @media (max-width: 959px) { .apply .tel, .apply .sec-head .btn-block, .apply .sec-head .btn-fac { width: calc(100% - 56px); max-width: none; } }
 .seo-fallback .seo-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin: 12px 0; } .seo-fallback .seo-photos img { width: 100%; height: auto; border-radius: 8px; }
+
+/* 2026-12-18 안내 글 */
+.guide h1 { font-size: 26px; line-height: 1.35; margin: 10px 0 8px; }
+.guide .lead { color: var(--sub, #666); }
+.guide ul, .guide ol { padding-left: 20px; line-height: 1.8; }
+.guide table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+.guide th, .guide td { border: 1px solid #e3e3e3; padding: 8px 10px; text-align: left; vertical-align: top; }
+.guide thead th { background: #f6f5f2; }
+.guide-links { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+@media (min-width: 760px) { .guide-links { grid-template-columns: 1fr 1fr; } }
+.guide-links a { display: block; padding: 16px 18px; border: 1px solid #e6e3dc; border-radius: 12px; background: #fff; text-decoration: none; color: inherit; }
+.guide-links b { display: block; font-size: 16px; margin-bottom: 4px; }
+.guide-links small { color: #777; font-size: 13px; line-height: 1.5; }
