@@ -98,7 +98,8 @@ const BODY = {
   'support.html': () => '<h1>장례지원금</h1><p>' + esc(META['support.html'][1]) + '</p>',
   'services.html': () => '<h1>서비스 안내</h1><p>' + esc(META['services.html'][1]) + '</p>',
   'contact.html': () => '<h1>무료 상담 신청</h1><p>' + esc(META['contact.html'][1]) + '</p>',
-  'notice.html': () => '<h1>공지사항</h1><ul>' + notices.map((n) => '<li><a href="notice.html?id=' + encodeURIComponent(n.id) + '">' + esc(n.title) + '</a> ' + esc(n.date || '') + '</li>').join('') + '</ul>',
+  /* 2026-12-18 SEO: ?id= 상세가 같은 제목으로 따로 수집되지 않게, 공지 본문을 목록 페이지에 바로 넣음 */
+  'notice.html': () => '<h1>배웅 공지사항</h1>' + notices.map((n) => '<h2>' + esc(n.title) + '</h2><p>' + esc(n.date || '') + '</p>' + String(n.body || n.content || '').split(/\n{2,}/).map((p) => plain(p)).filter(Boolean).map((p) => '<p>' + esc(p) + '</p>').join('')).join(''),
   'privacy.html': () => '<h1>개인정보 처리방침</h1>'
 };
 
