@@ -31,6 +31,8 @@ function cremCount() { return (Array.isArray(S.crematoriums) && S.crematoriums.l
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const plain = (s) => String(s || '').replace(/\*\*|__|==/g, '').replace(/\s+/g, ' ').trim();
 const tprice = (p) => String(p || '').replace(/^\s*\d+\s*위\s*/, '');   /* 2026-12-18 SEO 점검: '가격 1위 300만원~' 이 순위처럼 읽혀 제목·설명에서는 안치 단위를 뺌 */
+/* 2026-12-18 SEO 재점검: 설명이 '…' 로 끊기지 않게 문장 단위로 채움 */
+const sentFit = (head, text, n, tail) => { let out = head; for (const sn of plain(text).split(/(?<=[.!?다요])\s+/)) { if ([...(out + ' ' + sn)].length > n) break; out += ' ' + sn; } if (out === head && tail && [...(out + ' ' + tail)].length <= n) out += ' ' + tail; return out.trim(); };
 const cut = (s, n) => { s = plain(s); return s.length > n ? s.slice(0, n - 1).replace(/\s\S*$/, '') + '…' : s; };
 
 /* 페이지별 검색 제목·설명 (검색어: 수목장·납골당·봉안당·공원묘지·파묘·이장·화장장 예약·장례지원금 + 경기도) */
@@ -59,6 +61,7 @@ const NOINDEX = new Set(['privacy.html', 'review.html']);
 /* 검색엔진용 기본 본문: 자바스크립트가 돌면 화면이 바로 덮어씀 */
 const NAV = '<nav aria-label="주요 메뉴"><ul>' + [['./', '홈'], ['sumokjang.html', '수목장'], ['napgoldang.html', '봉안당(납골당)'], ['maejang.html', '공원묘지'], ['ijang.html', '파묘·이장'], ['crematorium.html', '화장장 예약'], ['support.html', '장례지원금'], ['facilities.html', '답사 시설'], ['search.html', '장지 찾기·비교'], ['reviews.html', '상담 후기'], ['services.html', '서비스 안내'], ['notice.html', '공지사항'], ['contact.html', '상담 신청']]
   .map(([h, t]) => '<li><a href="' + h + '">' + t + '</a></li>').join('') + '</ul></nav>';
+const facPhotos = (list) => { const ps = list.filter((f) => (f.photos || [])[0]).slice(0, 12); return ps.length ? '<div class="seo-photos">' + ps.map((f) => '<a href="' + facPage(f) + '"><img src="' + esc(f.photos[0]) + '" alt="' + esc(f.name + ' ' + (SHORT[f.type] || '') + ' 사진') + '" loading="lazy" decoding="async"></a>').join('') + '</div>' : ''; };
 const facLi = (f) => '<li><a href="' + facPage(f) + '">' + esc(f.name) + '</a> — ' + esc([SHORT[f.type], f.area, f.price ? '최저 ' + f.price : ''].filter(Boolean).join(' · ')) + '</li>';
 const revPage = (r) => 'review-' + r.id + '.html';
 const revLi = (r) => '<li><a href="' + revPage(r) + '">' + esc(r.title) + '</a></li>';
@@ -72,7 +75,7 @@ function typeBody(k) {
     (t.price ? '<p>' + esc((t.priceTag || '') + ' 평균 가격 ' + t.price + (t.priceNote ? ' — ' + t.priceNote : '')) + '</p>' : '') +
     ((t.pros || []).length ? '<h2>좋은 점</h2><ul>' + t.pros.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
     ((t.cons || []).length ? '<h2>미리 알아두실 점</h2><ul>' + t.cons.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
-    (facs.length ? '<h2>배웅이 답사한 ' + esc(SHORT[k]) + '</h2><ul>' + facs.map(facLi).join('') + '</ul>' : '') +
+    (facs.length ? '<h2>배웅이 답사한 ' + esc(SHORT[k]) + '</h2>' + facPhotos(facs) + '<ul>' + facs.map(facLi).join('') + '</ul>' : '') +
     ((t.faqs || []).length ? '<h2>자주 묻는 질문</h2>' + t.faqs.map((f) => '<h3>' + esc(f.q) + '</h3><p>' + esc(plain(f.a)) + '</p>').join('') : '');
 }
 const BODY = {
@@ -85,7 +88,7 @@ const BODY = {
   'napgoldang.html': () => typeBody('napgol'),
   'maejang.html': () => typeBody('maejang'),
   'ijang.html': () => typeBody('ijang'),
-  'facilities.html': () => '<h1>배웅이 직접 답사한 장지 시설</h1><ul>' + facilities.map(facLi).join('') + '</ul>',
+  'facilities.html': () => '<h1>배웅이 직접 답사한 장지 시설</h1>' + facPhotos(facilities) + '<ul>' + facilities.map(facLi).join('') + '</ul>',
   'search.html': () => '<h1>장지 찾기·비교</h1><p>' + esc(META['search.html'][1]) + '</p><ul>' + facilities.map(facLi).join('') + '</ul>',
   'facility.html': () => '<h1>배웅이 답사한 장지 시설</h1><ul>' + facilities.map(facLi).join('') + '</ul>',
   'reviews.html': () => '<h1>상담·답사 후기</h1><ul>' + reviews.map(revLi).join('') + '</ul>',
@@ -177,7 +180,7 @@ for (const file of Object.keys(META)) {
   h = h.replace(/<meta property="og:image" content="[^"]*">/, '<meta property="og:image" content="' + OG_IMAGE + '">');
   /* canonical·og:url·robots·twitter: 이전 빌드 결과를 지우고 다시 넣음 */
   h = h.replace(/\n?<!-- seo -->[\s\S]*?<!-- \/seo -->/, '');
-  const extra = (file === 'facility.html' || file === 'review.html' || file === 'notice.html') ? '' :   /* ?id= 로 바뀌는 상세는 canonical 을 스크립트가 넣음 */
+  const extra = (file === 'facility.html' || file === 'review.html') ? '' :   /* 2026-12-18 notice.html 은 목록에 본문이 다 있어 ?id= 도 목록으로 canonical */   /* ?id= 로 바뀌는 상세는 canonical 을 스크립트가 넣음 */
     '<link rel="canonical" href="' + url + '">\n<meta property="og:url" content="' + url + '">\n';
   h = h.replace('<meta name="theme-color"', '<!-- seo -->\n<script>document.documentElement.className += \' js\';</script>\n' + extra + '<meta property="og:locale" content="ko_KR">\n<meta name="twitter:card" content="summary_large_image">\n' +
     (NOINDEX.has(file) ? '<meta name="robots" content="noindex, follow">\n' : '') + SEO_FACS + ldTags(LD[file] ? LD[file]() : []) + '<!-- /seo -->\n<meta name="theme-color"');
@@ -194,7 +197,7 @@ for (const f of facilities) {
   const t = types[f.type] || {}, url = ABS(facPage(f));
   const area = [f.area, SHORT[f.type]].filter(Boolean).join(' ');
   const title = f.name + ' — ' + area + (f.price ? ' 가격 ' + tprice(f.price) : '') + ' | 배웅';
-  const desc = cut(f.name + '(' + area + ')' + (f.price ? ' 사용료 ' + tprice(f.price) + '.' : '.') + ' ' + plain(f.comment), 80);   /* 2026-12-09 SEO 진단: 설명은 한글 80자 이내 */
+  const desc = sentFit(f.name + '(' + area + ')' + (f.price ? ' 사용료 ' + tprice(f.price) + '.' : '.'), f.comment, 80, '배웅 무료 동행 답사.');   /* 2026-12-09 SEO 진단: 설명은 한글 80자 이내 */
   let h = tpl.replace(/<title>[^<]*<\/title>/, '<title>' + esc(title) + '</title>')
     .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(desc) + '">')
     .replace(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + esc(f.name + ' | 배웅') + '">')
