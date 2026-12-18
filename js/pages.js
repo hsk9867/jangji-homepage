@@ -962,7 +962,7 @@
       if (!form.querySelector('#f-agree').checked) { err.textContent = '개인정보 수집·이용에 동의해 주세요.'; return; }
       var btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = '접수 중…'; err.textContent = '';
       var rec = { type: typeLabel(typeSel.value), region: form.querySelector('#f-region').value, when: '', name: name, phone: phone, memo: form.querySelector('#f-memo').value.trim(), facility: fac ? fac.name : '', page: document.referrer ? document.referrer.replace(location.origin, '') : '' };
-      U.sendInquiry(rec).then(function (res) { if (!res || !res.ok) throw new Error((res && res.message) || '접수 실패'); if (!res.demo) U.naverConv(4); done(rec, res.demo); })
+      U.sendInquiry(rec).then(function (res) { if (!res || !res.ok) throw new Error((res && res.message) || '접수 실패'); if (!res.demo) U.naverConv('lead'); done(rec, res.demo); })
         .catch(function () {
           btn.disabled = false; btn.innerHTML = I.check + (sup ? '장례지원금 상담 신청하기' : '상담 신청하기');
           err.innerHTML = '접수 중 문제가 생겼습니다. <a href="' + U.telHref(s.phone) + '"><b>' + esc(s.phone) + '</b></a> 로 전화 주세요.';
