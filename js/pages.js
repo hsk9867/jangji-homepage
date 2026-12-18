@@ -30,7 +30,7 @@
   }
   function facReviewLink(f, revs) {
     if (f.blogUrl) return '<a href="' + esc(extUrl(f.blogUrl)) + '" target="_blank" rel="noopener">답사 후기</a>';
-    if (revs && revs[0]) return '<a href="review.html?id=' + encodeURIComponent(revs[0].id) + '">답사 후기</a>';
+    if (revs && revs[0]) return '<a href="' + U.revUrl(revs[0].id) + '">답사 후기</a>';
     var m = String(S.blogUrl || 'https://blog.naver.com/baewoong0816').match(/blog\.naver\.com\/([A-Za-z0-9_-]+)/);
     var href = m ? 'https://blog.naver.com/PostSearchList.naver?blogId=' + m[1] + '&searchText=' + encodeURIComponent(String(f.name).replace(/\s*\(.*?\)\s*/g, ' ').trim()) : (S.blogUrl || '#');
     return '<a href="' + esc(href) + '" target="_blank" rel="noopener">답사 후기</a>';
@@ -141,7 +141,7 @@
   }
   function tCard(r) {
     var f = U.facility(r.facilityId);
-    return '<a class="tc card-h" href="review.html?id=' + encodeURIComponent(r.id) + '"><div class="ph">' + U.img(U.revPhoto(r), f ? f.name : '') + '<span class="rtag">' + esc(tname(r.type)) + ' 상담</span></div>' +
+    return '<a class="tc card-h" href="' + U.revUrl(r.id) + '"><div class="ph">' + U.img(U.revPhoto(r), f ? f.name : '') + '<span class="rtag">' + esc(tname(r.type)) + ' 상담</span></div>' +
       '<div class="bd"><p>' + hl(revSummary(r)) + '</p><span class="who"><b>' + esc(f ? f.name : (r.author || '배웅 상담팀')) + '</b><span>' + esc(tname(r.type)) + (f && f.area ? ' · ' + esc(f.area) : '') + ' · ' + U.fmtDate(r.date) + '</span></span></div></a>';
   }
   function loadTestimonials() { return Promise.resolve(U.visibleReviews().filter(function (r) { return !r.sample; })); }
@@ -884,10 +884,10 @@
 
   /* ---------- 후기 상세 (블로그 상담·답사 이야기) ---------- */
   P.review = function (el) {
-    var r = C.reviews.filter(function (x) { return x.id === U.qs('id'); })[0];
+    var rid = window.REV_ID || U.qs('id'), r = C.reviews.filter(function (x) { return x.id === rid; })[0];
     if (!r || r.visible === false) { el.innerHTML = '<div class="wrap sec"><div class="empty">후기를 찾을 수 없습니다. <a href="reviews.html"><b>후기 목록</b></a></div></div>'; return; }
     setTitle(r.title);
-    seoMeta({ title: r.title + ' | ' + C.site.name, desc: U.plain(r.body).replace(/\s+/g, ' ').slice(0, 80), url: SITE_URL + 'review.html?id=' + encodeURIComponent(r.id), image: (U.realPhotos(r)[0] || '') });
+    if (!window.REV_ID) seoMeta({ title: r.title + ' | ' + C.site.name, desc: U.plain(r.body).replace(/\s+/g, ' ').slice(0, 80), url: SITE_URL + U.revUrl(r.id), image: (U.realPhotos(r)[0] || '') });
     window.CONTACT_QUERY = '?type=' + r.type;
     var f = U.facility(r.facilityId);
     el.innerHTML = '<div class="wrap" style="padding-top:24px"><div class="article"><a class="back-link" href="reviews.html">‹ 후기 목록</a>' +

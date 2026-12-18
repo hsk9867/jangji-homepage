@@ -1350,3 +1350,4 @@ html { scroll-behavior: smooth; }
 /* 2026-12-09 고객 요청: 상담 영역 전화·문의 버튼을 옆으로 넓게 — 모바일은 오른쪽 플로팅 버튼(오른쪽 12px + 너비 56px) 자리만 비움 */
 .apply .sec-head .tx { flex: 1 1 auto; width: 100%; }
 @media (max-width: 959px) { .apply .tel, .apply .sec-head .btn-block, .apply .sec-head .btn-fac { width: calc(100% - 56px); max-width: none; } }
+.seo-fallback .seo-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin: 12px 0; } .seo-fallback .seo-photos img { width: 100%; height: auto; border-radius: 8px; }

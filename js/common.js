@@ -110,6 +110,8 @@
     return c[h % c.length];
   }
   /* 2026-11-30 SEO: 시설별 정적 페이지(facility-<id>.html, dev/seo-build.js 가 만듦)가 있으면 그 주소로, 없으면 facility.html?id= */
+  /* 2026-12-18 후기도 정적 페이지(review-<id>.html)가 있으면 그 주소로 */
+  function revUrl(id) { return (window.SEO_REVS || []).indexOf(id) >= 0 ? 'review-' + id + '.html' : 'review.html?id=' + encodeURIComponent(id); }
   function facUrl(id) { return (window.SEO_FACS || []).indexOf(id) >= 0 ? 'facility-' + id + '.html' : 'facility.html?id=' + encodeURIComponent(id); }
   function facCard(f) {
     var n = (f.photos || []).length, b = (f.tags || []).indexOf('신축') >= 0 ? 'new' : f.featured ? badgeOf(f) : '';  /* 2026-11-26: 태그에 '신축'이 있으면 신축 배지 */
@@ -118,7 +120,7 @@
   }
   function revCard(r) {
     var f = facility(r.facilityId);
-    return '<a class="rev card-h" href="review.html?id=' + encodeURIComponent(r.id) + '"><div class="ph">' + img(revPhoto(r), r.title) + '</div>' +
+    return '<a class="rev card-h" href="' + revUrl(r.id) + '"><div class="ph">' + img(revPhoto(r), r.title) + '</div>' +
       '<div class="bd"><span class="lab">' + esc(SHORT[r.type] || '') + ' 상담</span>' + sampleTag(r) +
       '<div class="who">' + esc(r.author || '고객') + (f ? ' · ' + esc(f.name) : '') + ' · ' + fmtDate(r.date) + '</div>' +
       '<h3>' + esc(r.title) + '</h3><p class="ex">' + esc(plain(r.body)) + '</p></div></a>';
@@ -397,7 +399,7 @@
   }
 
   window.U = {
-    ICON: ICON, LI: LI, TYPE_KEYS: TYPE_KEYS, SHORT: SHORT, introLabel: introLabel, EHANEUL: EHANEUL, REVIEW_KEYWORDS: REVIEW_KEYWORDS, esc: esc, nl: nl, rich: rich, plain: plain, facUrl: facUrl, telHref: telHref, qs: qs, typeOf: typeOf, typeImg: typeImg, bg: bg, img: img,
+    ICON: ICON, LI: LI, TYPE_KEYS: TYPE_KEYS, SHORT: SHORT, introLabel: introLabel, EHANEUL: EHANEUL, REVIEW_KEYWORDS: REVIEW_KEYWORDS, esc: esc, nl: nl, rich: rich, plain: plain, facUrl: facUrl, revUrl: revUrl, telHref: telHref, qs: qs, typeOf: typeOf, typeImg: typeImg, bg: bg, img: img,
     facPhoto: facPhoto, revPhoto: revPhoto, realPhotos: realPhotos, facility: facility, hasType: hasType, visibleFacilities: visibleFacilities, visibleReviews: visibleReviews,
     fmtDate: fmtDate, sampleTag: sampleTag, kwOf: kwOf, kwChips: kwChips, typeNames: typeNames, naverConv: naverConv, facCard: facCard, revCard: revCard, artCard: artCard, rail: rail, bindRails: bindRails, autoRail: autoRail,
     faqHtml: faqHtml, applySection: applySection, bindApply: bindApply, sendInquiry: sendInquiry, inquiryTypeName: inquiryTypeName,

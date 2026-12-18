@@ -6,3 +6,25 @@ RewriteCond %{HTTPS} !=on [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^(.*)$ https://baewoong.co.kr/$1 [R=301,L]
 </IfModule>
+
+# 2026-12-18 SEO 점검 반영: 보안 헤더와 캐시 (모듈이 없으면 건너뜀)
+<IfModule mod_headers.c>
+Header always set Strict-Transport-Security "max-age=31536000"
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Permissions-Policy "camera=(), microphone=(), payment=()"
+<FilesMatch "\.(html)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+<FilesMatch "\.(jpg|jpeg|png|webp|gif|svg|ico|woff2?)$">
+Header set Cache-Control "public, max-age=2592000"
+</FilesMatch>
+<FilesMatch "\.(css|js)$">
+Header set Cache-Control "public, max-age=604800"
+</FilesMatch>
+# (위 css|js 규칙보다 뒤에 둬야 덮어씀) 관리자에서 바꾸는 사이트 데이터는 매번 서버에 바뀌었는지 물어봄(안 바뀌면 304 로 빠름)
+<FilesMatch "^content\.js$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>

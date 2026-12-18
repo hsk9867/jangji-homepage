@@ -30,6 +30,7 @@ const TYPE_PAGE = { sumok: 'sumokjang.html', napgol: 'napgoldang.html', maejang:
 function cremCount() { return (Array.isArray(S.crematoriums) && S.crematoriums.length ? S.crematoriums : JSON.parse(fs.readFileSync(path.join(ROOT, 'data/crematoriums.json'), 'utf8')).items).length; }
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const plain = (s) => String(s || '').replace(/\*\*|__|==/g, '').replace(/\s+/g, ' ').trim();
+const tprice = (p) => String(p || '').replace(/^\s*\d+\s*위\s*/, '');   /* 2026-12-18 SEO 점검: '가격 1위 300만원~' 이 순위처럼 읽혀 제목·설명에서는 안치 단위를 뺌 */
 const cut = (s, n) => { s = plain(s); return s.length > n ? s.slice(0, n - 1).replace(/\s\S*$/, '') + '…' : s; };
 
 /* 페이지별 검색 제목·설명 (검색어: 수목장·납골당·봉안당·공원묘지·파묘·이장·화장장 예약·장례지원금 + 경기도) */
@@ -42,26 +43,28 @@ const META = {
   'crematorium.html': ['화장장 예약 안내, 전국 화장시설 ' + cremCount() + '곳 | 배웅', '전국 화장시설(화장장)을 시·도별로 찾고, 화장 예약 절차와 필요 서류를 안내합니다. 화장 이후 모실 장지까지 배웅이 이어서 상담합니다.'],
   'support.html': ['장례지원금 신청 안내 (장제급여·사망일시금·화장장려금) | 배웅', '장제급여·사망일시금·화장장려금 등 받을 수 있는 장례지원금을 배웅이 무료로 확인해 드립니다. 대상 확인부터 서류·신청 방법까지 안내합니다.'],
   'search.html': ['장지 찾기·비교 (수목장·봉안당·매장묘) | 배웅', '직접 답사한 수목장·봉안당·매장묘를 지역·특징·가격으로 찾고 최대 3곳까지 나란히 비교합니다.'],
-  'facilities.html': ['배웅이 직접 답사한 장지 시설 ' + facilities.length + '곳 | 배웅', '배웅이 직접 다녀온 경기도·부산 수목장·봉안당·공원묘지 ' + facilities.length + '곳의 사진, 위치, 가격, 답사 메모.'],
+  'facilities.html': ['배웅이 직접 답사한 장지 시설 ' + facilities.length + '곳 | 배웅', '배웅이 직접 다녀온 수도권·부산 수목장·봉안당·공원묘지 ' + facilities.length + '곳의 사진, 위치, 가격, 답사 메모.'],
   'facility.html': ['답사 시설 정보 | 배웅', '배웅이 직접 답사한 장지 시설의 사진, 위치, 가격, 답사 메모.'],
-  'reviews.html': ['상담·답사 후기 | 배웅', '배웅과 함께 수목장·봉안당·공원묘지를 상담하고 동행 답사한 가족의 이야기.'],
+  'reviews.html': ['수목장·봉안당 상담·동행 답사 후기 | 배웅', '배웅과 함께 수목장·봉안당·공원묘지를 상담하고 동행 답사한 가족의 이야기.'],
   'review.html': ['상담·답사 후기 | 배웅', '배웅 상담·동행 답사 후기.'],
-  'services.html': ['서비스 안내 | 배웅', '수목장·봉안당·매장묘 상담, 파묘·이장, 화장장 예약, 장례지원금. 배웅이 어떤 일을 어떻게 도와드리는지 안내합니다.'],
-  'contact.html': ['무료 상담 신청 | 배웅', '수목장 분양·봉안당·매장묘·파묘 이장·화장장 예약·장례지원금 무료 상담 신청. 이름과 연락처만 남겨 주시면 연락드립니다.'],
-  'notice.html': ['공지사항 | 배웅', '배웅의 새로운 소식과 안내입니다.'],
+  'services.html': ['장지 상담 서비스 안내 (상담·동행 답사·이장) | 배웅', '수목장·봉안당·매장묘 상담, 파묘·이장, 화장장 예약, 장례지원금. 배웅이 어떤 일을 어떻게 도와드리는지 안내합니다.'],
+  'contact.html': ['무료 장지 상담 신청 (수목장·봉안당·공원묘지) | 배웅', '수목장 분양·봉안당·매장묘·파묘 이장·화장장 예약·장례지원금 무료 상담 신청. 이름과 연락처만 남겨 주시면 연락드립니다.'],
+  'notice.html': ['배웅 공지사항·새 소식 | 배웅', '배웅의 새로운 소식과 안내입니다.'],
   'privacy.html': ['개인정보 처리방침 | 배웅', '배웅 개인정보 처리방침.']
 };
 /* 검색 결과에 굳이 안 나와도 되는 페이지 (같은 html 에 ?id= 로 내용이 바뀌는 상세는 sitemap 의 개별 주소로) */
 Object.keys(META).forEach((k) => { const n = [...META[k][1]].length; if (n > 80) throw new Error('description 80자 초과: ' + k + ' (' + n + '자)'); });
-const NOINDEX = new Set(['privacy.html']);
+const NOINDEX = new Set(['privacy.html', 'review.html']);
 
 /* 검색엔진용 기본 본문: 자바스크립트가 돌면 화면이 바로 덮어씀 */
-const NAV = '<nav aria-label="주요 메뉴"><ul>' + [['./', '홈'], ['sumokjang.html', '수목장'], ['napgoldang.html', '봉안당(납골당)'], ['maejang.html', '공원묘지'], ['ijang.html', '파묘·이장'], ['crematorium.html', '화장장 예약'], ['support.html', '장례지원금'], ['facilities.html', '답사 시설'], ['search.html', '장지 찾기·비교'], ['reviews.html', '상담 후기'], ['contact.html', '상담 신청']]
+const NAV = '<nav aria-label="주요 메뉴"><ul>' + [['./', '홈'], ['sumokjang.html', '수목장'], ['napgoldang.html', '봉안당(납골당)'], ['maejang.html', '공원묘지'], ['ijang.html', '파묘·이장'], ['crematorium.html', '화장장 예약'], ['support.html', '장례지원금'], ['facilities.html', '답사 시설'], ['search.html', '장지 찾기·비교'], ['reviews.html', '상담 후기'], ['services.html', '서비스 안내'], ['notice.html', '공지사항'], ['contact.html', '상담 신청']]
   .map(([h, t]) => '<li><a href="' + h + '">' + t + '</a></li>').join('') + '</ul></nav>';
 const facLi = (f) => '<li><a href="' + facPage(f) + '">' + esc(f.name) + '</a> — ' + esc([SHORT[f.type], f.area, f.price ? '최저 ' + f.price : ''].filter(Boolean).join(' · ')) + '</li>';
-const revLi = (r) => '<li><a href="review.html?id=' + encodeURIComponent(r.id) + '">' + esc(r.title) + '</a></li>';
+const revPage = (r) => 'review-' + r.id + '.html';
+const revLi = (r) => '<li><a href="' + revPage(r) + '">' + esc(r.title) + '</a></li>';
 const CONTACT = '<p>상담 전화 <a href="tel:' + site.phone.replace(/[^0-9]/g, '') + '">' + esc(site.phone) + '</a> · ' + esc(site.hours) + '</p>' +
-  '<p>' + esc(site.bizName || '주식회사 배웅') + ' · 대표 ' + esc(site.ceo || '') + ' · ' + esc(site.address || '') + '</p>';
+  '<p>' + esc(site.bizName || '주식회사 배웅') + ' · 대표 ' + esc(site.ceo || '') + (site.bizNo ? ' · 사업자등록번호 ' + esc(site.bizNo) : '') + ' · ' + esc(site.address || '') +
+  (site.address ? ' (<a href="https://map.naver.com/p/search/' + encodeURIComponent(site.address.replace(/\s*\d+층.*$/, '')) + '" rel="noopener">네이버 지도</a>)' : '') + '</p>';
 function typeBody(k) {
   const t = types[k];
   const facs = facilities.filter((f) => f.type === k || (f.types || []).indexOf(k) >= 0);
@@ -106,7 +109,7 @@ const facPage = (f) => 'facility-' + f.id + '.html';   /* 시설마다 따로 �
 const priceNum = (s) => { const m = String(s || '').replace(/,/g, '').match(/(\d+)\s*만/); return m ? Number(m[1]) * 10000 : 0; };
 const BIZ_ID = SITE + '#business';
 const business = {
-  '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': BIZ_ID, name: site.bizName || site.name, alternateName: site.name,
+  '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': BIZ_ID, name: site.bizName || site.name, alternateName: [site.name, '배웅 장지 상담', '배웅 장지 안심 동행 서비스'],
   description: '수목장·봉안당(납골당)·공원묘지 분양 상담, 파묘·이장, 화장장 예약 안내, 장례지원금 안내를 하는 장지 상담 회사. 직접 답사한 시설만 안내하고 주말에도 무료로 동행 답사합니다.',
   url: SITE, telephone: site.phone, image: OG_IMAGE, logo: ABS('img/icon-512.png'), priceRange: '상담·동행 답사 무료',
   address: site.address ? { '@type': 'PostalAddress', streetAddress: site.address, addressLocality: '고양시', addressRegion: '경기도', addressCountry: 'KR' } : undefined,
@@ -118,7 +121,8 @@ const business = {
 };
 const crumb = (list) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: ABS(u) })) });
 const faqLd = (faqs) => { faqs = (faqs || []).filter((f) => f.q && f.a); return faqs.length ? { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: plain(f.a) } })) } : null; };
-const howTo = (name, steps) => (steps && steps.length ? { '@context': 'https://schema.org', '@type': 'HowTo', name, step: steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.t, text: plain(s.d || s.t) })) } : null);
+const howTo = () => null;   /* 2026-12-18 HowTo 리치결과 종료 → 구조화 데이터에서 뺌(순서는 본문에 남김) */
+const howToOld = (name, steps) => (steps && steps.length ? { '@context': 'https://schema.org', '@type': 'HowTo', name, step: steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.t, text: plain(s.d || s.t) })) } : null);
 const facsOf = (k) => facilities.filter((f) => f.type === k || (f.types || []).indexOf(k) >= 0);
 function serviceLd(k) {
   const t = types[k], facs = facsOf(k), prices = facs.map((f) => priceNum(f.price)).filter(Boolean);
@@ -128,20 +132,23 @@ function serviceLd(k) {
 }
 const itemList = (k) => ({ '@context': 'https://schema.org', '@type': 'ItemList', name: '배웅이 답사한 ' + SHORT[k], itemListElement: facsOf(k).map((f, i) => ({ '@type': 'ListItem', position: i + 1, name: f.name, url: ABS(facPage(f)) })) });
 function cemeteryLd(f) {
-  const o = { '@context': 'https://schema.org', '@type': 'Cemetery', name: f.name, url: ABS(facPage(f)), description: cut([f.price ? '사용료 ' + f.price : '', f.comment].filter(Boolean).join(' · '), 300), image: (f.photos || []).slice(0, 6).map(ABS) };
+  const o = { '@context': 'https://schema.org', '@type': 'Cemetery', '@id': ABS(facPage(f)) + '#place', name: f.name, url: ABS(facPage(f)), description: cut([f.price ? '사용료 ' + f.price : '', f.comment].filter(Boolean).join(' · '), 300), image: (f.photos || []).slice(0, 6).map(ABS) };
   if (f.address) o.address = { '@type': 'PostalAddress', streetAddress: f.address, addressCountry: 'KR' };
   if (f.lat && f.lng) o.geo = { '@type': 'GeoCoordinates', latitude: f.lat, longitude: f.lng };
-  if ((f.priceItems || []).length || f.price) o.makesOffer = ((f.priceItems || []).length ? f.priceItems : [{ label: '사용료', price: f.price }]).map((p) => { const n = priceNum(p.price); const x = { '@type': 'Offer', name: p.label, description: p.label + ' ' + p.price, priceCurrency: 'KRW' }; if (n) x.price = n; return x; });
+  if ((f.priceItems || []).length || f.price) o.makesOffer = ((f.priceItems || []).length ? f.priceItems : [{ label: '사용료', price: f.price }]).map((p) => { const n = priceNum(p.price); const x = { '@type': 'Offer', name: p.label, description: p.label + ' ' + p.price, priceCurrency: 'KRW', seller: { '@id': ABS(facPage(f)) + '#place' } }; if (n) { if (/~/.test(p.price)) x.priceSpecification = { '@type': 'PriceSpecification', minPrice: n, priceCurrency: 'KRW' }; else x.price = n; } return x; });
   return o;
 }
 const LD = {
-  'index.html': () => [business, { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: SITE, publisher: { '@id': BIZ_ID } }, faqLd(S.faqs || D.faqs)],
+  'index.html': () => [business, { '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE + '#website', name: site.name, alternateName: '배웅 장지 상담', url: SITE, inLanguage: 'ko-KR', publisher: { '@id': BIZ_ID } }, faqLd(S.faqs || D.faqs)],
   'sumokjang.html': () => [crumb([['배웅', ''], [types.sumok.name, 'sumokjang.html']]), serviceLd('sumok'), itemList('sumok'), faqLd(types.sumok.faqs)],
   'napgoldang.html': () => [crumb([['배웅', ''], [types.napgol.name, 'napgoldang.html']]), serviceLd('napgol'), itemList('napgol'), faqLd(types.napgol.faqs)],
   'maejang.html': () => [crumb([['배웅', ''], [types.maejang.name, 'maejang.html']]), serviceLd('maejang'), itemList('maejang'), faqLd(types.maejang.faqs)],
   'ijang.html': () => [crumb([['배웅', ''], [types.ijang.name, 'ijang.html']]), serviceLd('ijang'), howTo('파묘·이장 진행 절차', types.ijang.steps), faqLd(types.ijang.faqs)],
   'crematorium.html': () => [crumb([['배웅', ''], ['화장장 예약 안내', 'crematorium.html']]), howTo('화장장 예약 진행 순서', (EXTRA.cremation || {}).steps), faqLd((EXTRA.cremation || {}).faqs)],
   'support.html': () => [crumb([['배웅', ''], ['장례지원금', 'support.html']]), howTo('장례지원금 신청 순서', (EXTRA.support || {}).steps), faqLd((EXTRA.support || {}).faqs)],
+  'contact.html': () => [crumb([['배웅', ''], ['무료 상담 신청', 'contact.html']]), { '@context': 'https://schema.org', '@type': 'ContactPage', name: '배웅 무료 장지 상담 신청', url: ABS('contact.html'), inLanguage: 'ko-KR', about: { '@id': BIZ_ID }, mainEntity: { '@id': BIZ_ID } }],
+  'reviews.html': () => [crumb([['배웅', ''], ['상담·답사 후기', 'reviews.html']]), { '@context': 'https://schema.org', '@type': 'CollectionPage', name: '배웅 상담·동행 답사 후기', url: ABS('reviews.html'), inLanguage: 'ko-KR', hasPart: reviews.map((r) => ({ '@type': 'Article', headline: r.title, url: ABS(revPage(r)) })) }],
+  'services.html': () => [crumb([['배웅', ''], ['서비스 안내', 'services.html']]), business.hasOfferCatalog && { '@context': 'https://schema.org', '@type': 'WebPage', name: '배웅 서비스 안내', url: ABS('services.html'), inLanguage: 'ko-KR', about: { '@id': BIZ_ID } }],
   'facilities.html': () => [crumb([['배웅', ''], ['답사 시설', 'facilities.html']]), { '@context': 'https://schema.org', '@type': 'ItemList', name: '배웅이 답사한 장지 시설', itemListElement: facilities.map((f, i) => ({ '@type': 'ListItem', position: i + 1, name: f.name, url: ABS(facPage(f)) })) }]
 };
 const ldTags = (arr) => (arr || []).filter(Boolean).map((o) => '<script type="application/ld+json" data-static>' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>\n').join('');
@@ -154,7 +161,7 @@ BODY['crematorium.html'] = () => { const x = EXTRA.cremation || {}; return cremB
 BODY['ijang.html'] = ((orig) => () => orig() + ((types.ijang.steps || []).length ? '<h2>진행 절차</h2>' + stepsHtml(types.ijang.steps) : ''))(BODY['ijang.html']);
 /* 시설·후기 링크는 정적 시설 페이지로 */
 const facLi2 = (f) => '<li><a href="' + facPage(f) + '">' + esc(f.name) + '</a> — ' + esc([SHORT[f.type], f.area, f.price ? '최저 ' + f.price : ''].filter(Boolean).join(' · ')) + '</li>';
-const SEO_FACS = '<script>window.SEO_FACS=' + JSON.stringify(facilities.map((f) => f.id)) + ';</script>\n';
+const SEO_FACS = '<script>window.SEO_FACS=' + JSON.stringify(facilities.map((f) => f.id)) + ';window.SEO_REVS=' + JSON.stringify(reviews.map((r) => r.id)) + ';</script>\n';
 
 let changed = 0;
 for (const file of Object.keys(META)) {
@@ -185,8 +192,8 @@ const revsOf = (f) => { const linked = (String(f.blogUrl || '').match(/review[.]
 for (const f of facilities) {
   const t = types[f.type] || {}, url = ABS(facPage(f));
   const area = [f.area, SHORT[f.type]].filter(Boolean).join(' ');
-  const title = f.name + ' — ' + area + (f.price ? ' 가격 ' + f.price : '') + ' | 배웅';
-  const desc = cut(f.name + '(' + area + ')' + (f.price ? ' 사용료 ' + f.price + '.' : '.') + ' ' + plain(f.comment), 80);   /* 2026-12-09 SEO 진단: 설명은 한글 80자 이내 */
+  const title = f.name + ' — ' + area + (f.price ? ' 가격 ' + tprice(f.price) : '') + ' | 배웅';
+  const desc = cut(f.name + '(' + area + ')' + (f.price ? ' 사용료 ' + tprice(f.price) + '.' : '.') + ' ' + plain(f.comment), 80);   /* 2026-12-09 SEO 진단: 설명은 한글 80자 이내 */
   let h = tpl.replace(/<title>[^<]*<\/title>/, '<title>' + esc(title) + '</title>')
     .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(desc) + '">')
     .replace(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + esc(f.name + ' | 배웅') + '">')
@@ -195,7 +202,13 @@ for (const f of facilities) {
     .replace(/<!-- seo -->\n/, '<!-- seo -->\n<script>window.FAC_ID=' + JSON.stringify(f.id) + ';</script>\n<link rel="canonical" href="' + url + '">\n<meta property="og:url" content="' + url + '">\n' +
       ldTags([cemeteryLd(f), crumb([['배웅', ''], [t.name || SHORT[f.type], TYPE_PAGE[f.type]], [f.name, facPage(f)]])]));
   const rows = [['유형', SHORT[f.type]], ['지역', f.area], ['주소', f.address], ['사용료', f.price]].filter((r) => r[1]);
+  const photos = (f.photos || []).slice(0, 4);
+  const pl = (f.priceItems || []).filter((p) => p.label && p.price);
+  const qa = (f.price || pl.length ? '<h2>' + esc(f.name) + ' 가격은 얼마인가요?</h2><p>' + esc(f.name) + '의 사용료는 ' + esc(pl.length ? pl.map((p) => p.label + ' ' + p.price).join(', ') : '최저 ' + f.price) + '입니다. 관리비·석물·각인 같은 추가 비용은 시설과 구역에 따라 달라질 수 있어, 배웅이 상담 때 총비용을 함께 확인해 드립니다.</p>' : '') +
+    (f.address ? '<h2>' + esc(f.name) + ' 위치는 어디인가요?</h2><p>' + esc(f.address) + ' (' + esc(area) + ')</p>' : '') +
+    '<h2>' + esc(f.name) + ' 답사는 어떻게 하나요?</h2><p>배웅에 전화(' + esc(site.phone) + ')나 <a href="contact.html">상담 신청</a>을 남기시면 원하시는 날짜에 배웅 상담사가 ' + esc(f.name) + '까지 무료로 동행해 함께 둘러봅니다. 주말 답사도 가능합니다.</p>';
   const body = '<h1>' + esc(f.name) + '</h1><p>' + esc(area) + (f.price ? ' · 최저 ' + esc(f.price) : '') + '</p>' +
+    (photos.length ? '<div class="seo-photos">' + photos.map((p, i) => '<img src="' + esc(p) + '" alt="' + esc(f.name + ' ' + (SHORT[f.type] || '') + ' 사진 ' + (i + 1)) + '" loading="lazy" decoding="async">').join('') + '</div>' : '') +
     '<dl>' + rows.map((r) => '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' +
     ((f.priceItems || []).length ? '<h2>가격 정보</h2><table><tbody>' + f.priceItems.map((p) => '<tr><th>' + esc(p.label) + '</th><td>' + esc(p.price) + '</td></tr>').join('') + '</tbody></table>' : '') +
     (f.comment ? '<h2>' + (f.featured ? '배웅 답사 메모' : '시설 안내') + '</h2><p>' + esc(plain(f.comment)) + '</p>' : '') +
@@ -205,10 +218,34 @@ for (const f of facilities) {
       return (p[0].length ? '<h2>장점</h2><ul>' + p[0].map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
         (p[1].length ? '<h2>주의할 점</h2><ul>' + p[1].map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '');
     })() +
+    qa +
     (revsOf(f).length ? '<h2>이 시설 상담·답사 이야기</h2><ul>' + revsOf(f).map(revLi).join('') + '</ul>' : '') +
     '<h2>같은 유형의 다른 시설</h2><ul>' + facsOf(f.type).filter((x) => x.id !== f.id).map(facLi).join('') + '</ul>';
   h = h.replace(/<main id="app">[\s\S]*?<\/main>/, '<main id="app"><div class="seo-fallback">' + NAV + body + CONTACT + '</div></main>');
   fs.writeFileSync(path.join(ROOT, facPage(f)), h);
+}
+
+/* ---------- 2026-12-18 후기별 정적 페이지 review-<id>.html (SEO 점검: review.html?id= 14개가 제목·설명이 같았음) ---------- */
+for (const old of fs.readdirSync(ROOT).filter((n) => /^review-[a-zA-Z0-9_-]+\.html$/.test(n))) fs.unlinkSync(path.join(ROOT, old));
+const rtpl = fs.readFileSync(path.join(ROOT, 'review.html'), 'utf8');
+for (const r of reviews) {
+  const url = ABS(revPage(r)), f = facilities.filter((x) => x.id === r.facilityId)[0];
+  const title = r.title + ' | 배웅', desc = cut(plain(r.body), 80), img = ABS((r.photos || [])[0] || (f && (f.photos || [])[0]) || 'img/og-a2.jpg');
+  let h = rtpl.replace(/<title>[^<]*<\/title>/, '<title>' + esc(title) + '</title>')
+    .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(desc) + '">')
+    .replace(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + esc(title) + '">')
+    .replace(/<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + esc(desc) + '">')
+    .replace(/<meta property="og:image" content="[^"]*">/, '<meta property="og:image" content="' + img + '">')
+    .replace(/<meta name="robots"[^>]*>\n/, '')
+    .replace(/<!-- seo -->\n/, '<!-- seo -->\n<script>window.REV_ID=' + JSON.stringify(r.id) + ';</script>\n<link rel="canonical" href="' + url + '">\n<meta property="og:url" content="' + url + '">\n' +
+      ldTags([{ '@context': 'https://schema.org', '@type': 'Article', headline: r.title, datePublished: r.date || undefined, author: { '@type': 'Organization', name: r.author || '배웅 상담팀' }, publisher: { '@id': BIZ_ID }, mainEntityOfPage: url, image: img, inLanguage: 'ko-KR', about: f ? { '@id': ABS(facPage(f)) + '#place' } : undefined },
+        crumb([['배웅', ''], ['상담·답사 후기', 'reviews.html'], [r.title, revPage(r)]])]));
+  const body = '<h1>' + esc(r.title) + '</h1><p>' + esc((r.author || '배웅 상담팀') + ' · ' + (r.date || '')) + '</p>' +
+    String(r.body || '').split(/\n{2,}/).map((p) => plain(p)).filter(Boolean).map((p) => '<p>' + esc(p) + '</p>').join('') +
+    (f ? '<p>진행 시설: <a href="' + facPage(f) + '">' + esc(f.name) + '</a> (' + esc([f.area, SHORT[f.type]].filter(Boolean).join(' ')) + ')</p>' : '') +
+    '<h2>다른 상담·답사 후기</h2><ul>' + reviews.filter((x) => x.id !== r.id).slice(0, 6).map(revLi).join('') + '</ul>';
+  h = h.replace(/<main id="app">[\s\S]*?<\/main>/, '<main id="app"><div class="seo-fallback">' + NAV + body + CONTACT + '</div></main>');
+  fs.writeFileSync(path.join(ROOT, revPage(r)), h);
 }
 
 /* ---------- llms.txt: AI 검색(챗GPT·퍼플렉시티·클로드 등)이 읽기 쉬운 사이트 요약 ---------- */
@@ -232,7 +269,7 @@ const urls = [['', '1.0', 'weekly'], ['sumokjang.html', '0.9', 'weekly'], ['napg
   ['crematorium.html', '0.8', 'monthly'], ['support.html', '0.8', 'monthly'], ['facilities.html', '0.8', 'weekly'], ['search.html', '0.7', 'weekly'], ['reviews.html', '0.7', 'weekly'],
   ['services.html', '0.6', 'monthly'], ['contact.html', '0.6', 'monthly'], ['notice.html', '0.4', 'weekly']]
   .concat(facilities.map((f) => [facPage(f), '0.8', 'monthly']))
-  .concat(reviews.map((r) => ['review.html?id=' + encodeURIComponent(r.id), '0.5', 'monthly']));
+  .concat(reviews.map((r) => [revPage(r), '0.5', 'monthly']));
 fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   urls.map(([u, pr, cf]) => '  <url><loc>' + esc(SITE + u).replace(/&amp;/g, '&amp;') + '</loc><lastmod>' + today + '</lastmod><changefreq>' + cf + '</changefreq><priority>' + pr + '</priority></url>').join('\n') + '\n</urlset>\n');
 
