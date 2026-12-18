@@ -55,6 +55,17 @@ for (const [file, page, type, title, desc] of pages) {
 <body data-page="${page}"${type ? ` data-type="${type}"` : ''}>
 <main id="app"></main>
 <noscript><p style="padding:24px">이 사이트는 자바스크립트가 필요합니다. 070-7621-4444 로 전화 주세요.</p></noscript>
+<!-- 네이버 광고 전환 추적 공통 스크립트 -->
+<script type="text/javascript" src="//wcs.naver.net/wcslog.js"></script>
+<script type="text/javascript">
+if(!wcs_add) var wcs_add={};
+wcs_add["wa"] = "s_3cd2c6d7ac9";
+if (!_nasa) var _nasa={};
+if(window.wcs){
+wcs.inflow();
+wcs_do();
+}
+</script>
 </body>
 </html>
 `;

@@ -265,6 +265,7 @@
       var rec = { type: picked.join(', '), region: '', when: '', name: name, phone: phone, memo: f.querySelector('#qf-memo').value.trim(), facility: '', page: location.pathname };
       sendInquiry(rec).then(function (res) {
         if (!res || !res.ok) throw new Error((res && res.message) || '접수 실패');
+        if (!res.demo) naverConv(4);
         f.innerHTML = '<div class="ok-msg"><b>상담 신청이 접수되었습니다.</b><br>' + esc(name) + '님, 상담팀이 확인 후 ' + esc(phone) + ' 으로 연락드리겠습니다.' +
           (res.demo ? '<br><small style="color:#8a5a00">미리보기 사이트라 실제로 접수되지는 않습니다.</small>' : '') + '</div>';
       }).catch(function (e2) {
@@ -398,7 +399,7 @@
   window.U = {
     ICON: ICON, LI: LI, TYPE_KEYS: TYPE_KEYS, SHORT: SHORT, introLabel: introLabel, EHANEUL: EHANEUL, REVIEW_KEYWORDS: REVIEW_KEYWORDS, esc: esc, nl: nl, rich: rich, plain: plain, facUrl: facUrl, telHref: telHref, qs: qs, typeOf: typeOf, typeImg: typeImg, bg: bg, img: img,
     facPhoto: facPhoto, revPhoto: revPhoto, realPhotos: realPhotos, facility: facility, hasType: hasType, visibleFacilities: visibleFacilities, visibleReviews: visibleReviews,
-    fmtDate: fmtDate, sampleTag: sampleTag, kwOf: kwOf, kwChips: kwChips, typeNames: typeNames, facCard: facCard, revCard: revCard, artCard: artCard, rail: rail, bindRails: bindRails, autoRail: autoRail,
+    fmtDate: fmtDate, sampleTag: sampleTag, kwOf: kwOf, kwChips: kwChips, typeNames: typeNames, naverConv: naverConv, facCard: facCard, revCard: revCard, artCard: artCard, rail: rail, bindRails: bindRails, autoRail: autoRail,
     faqHtml: faqHtml, applySection: applySection, bindApply: bindApply, sendInquiry: sendInquiry, inquiryTypeName: inquiryTypeName,
     dragScroll: dragScroll, toast: toast, modal: modal, loadScript: loadScript, getJson: getJson
   };
@@ -415,6 +416,12 @@
 
   /* 방문 통계 (2026-12-07): admin/stats.php 로 하루 합계만 보냄. IP·개인정보 저장 안 함.
      관리자 페이지에 로그인한 브라우저(bw_notrack)는 세지 않음 */
+  /* 네이버 광고 전환: 4 = 신청/예약(상담 신청서 접수), 5 = 기타(전화·카카오톡 버튼 누름). 공통 스크립트는 각 html 끝에 있음 */
+  function naverConv(t) { try { if (window.wcs && window.wcs_do) { var n = {}; n.cnv = window.wcs.cnv(String(t), '1'); window.wcs_do(n); } } catch (e) {} }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var u = a.getAttribute('href'); if (/^tel:/.test(u) || /kakao/.test(u)) naverConv(5);
+  }, true);
   function track() {
     var h = location.hostname;
     if (!/(^|\.)baewoong\.co\.kr$|^localhost$|^127\.0\.0\.1$/.test(h)) return;
