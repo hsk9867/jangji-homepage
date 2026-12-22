@@ -1380,3 +1380,6 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { .modal.cf-modal .box { animation: none; } }
 
 body:has(.modal.cf-modal) .fabs { display: none; }
+
+/* 필수 항목 표시 (2026-12-22 고객 요청): (필수) 글자 대신 빨간 별표 */
+.cf .field label em.req, .cf-agree em.req { color: #D92D20; font-size: 1.15em; font-weight: 800; margin-left: 3px; line-height: 1; }
