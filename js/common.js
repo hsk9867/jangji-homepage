@@ -222,10 +222,30 @@
   function modal(html) {
     var m = document.createElement('div'); m.className = 'modal'; m.innerHTML = '<div class="box"><button type="button" class="x" aria-label="닫기">×</button>' + html + '</div>';
     document.body.appendChild(m); document.body.style.overflow = 'hidden';
-    var close = function () { m.remove(); document.body.style.overflow = ''; };
+    var close = function () { m.remove(); if (!document.querySelector('.modal')) document.body.style.overflow = ''; if (m.onclose) m.onclose(); };   /* 다른 창이 떠 있으면 스크롤 잠금 유지 */
     m.querySelector('.x').onclick = close; m.onclick = function (e) { if (e.target === m) close(); };
     return { el: m, close: close };
   }
+  /* 상담신청서를 페이지 이동 없이 창으로 띄운다 (2026-12-22 고객 요청). contact.html 로 가는 모든 링크에 적용.
+     contact.html 자체는 그대로 둔다(검색·직접 접속·스크립트가 안 될 때). 뒤로 가기를 누르면 창만 닫힌다. */
+  function openContact(query) {
+    if (!window.PAGES || !window.PAGES.contact || document.querySelector('.modal.cf-modal')) return false;
+    var m = modal('<div class="cf-in"></div>'); m.el.classList.add('cf-modal');
+    var pushed = false;
+    try { history.pushState({ cf: 1 }, ''); pushed = true; } catch (e) {}
+    var onPop = function () { pushed = false; m.close(); };
+    window.addEventListener('popstate', onPop);
+    m.el.onclose = function () { window.removeEventListener('popstate', onPop); if (pushed) { pushed = false; history.back(); } };
+    window.PAGES.contact(m.el.querySelector('.cf-in'), '', { q: new URLSearchParams(query || ''), close: m.close, box: m.el.querySelector('.box') });
+    return true;
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target === '_blank') return;
+    var href = a.getAttribute('href') || '', mm = /^(?:\.\/)?contact\.html(\?[^#]*)?$/.exec(href);
+    if (!mm || document.body.dataset.page === 'contact') return;
+    if (openContact(mm[1] || '')) e.preventDefault();
+  });
   function loadScript(src, ok, fail) {
     var s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = fail || function () {}; document.head.appendChild(s);
   }
