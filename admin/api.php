@@ -98,6 +98,42 @@ function cleanUrl($u): string {
     elseif ($u !== '' && !preg_match('#^https://#i', $u) && preg_match('#^[\w-]+(\.[\w-]+)+(/|$|\?)#', $u) && !preg_match('#^(review|facility)[\w-]*\.html#i', $u)) $u = 'https://' . $u;
     return preg_match('#^https://[^\s"<>]+$#i', $u) ? $u : '';
 }
+/* 2026-12-23 공지사항 글 편집기 본문: 허용한 꾸밈만 남김 (js/defaults.js 의 RICH.clean 과 같은 규칙) */
+function cleanHtml($html, int $max = 40000): string {
+    $s = (string)preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/u', '', (string)$html);
+    $s = (string)preg_replace('/<!--.*?-->/s', '', $s);
+    $s = (string)preg_replace('#<(script|style|iframe|object|svg|math|template|noscript|title|textarea|select|head)\b.*?</\1\s*>#is', '', $s);
+    $allowed = ['p','br','h2','h3','b','strong','i','em','u','ul','ol','li','blockquote','a','img','hr'];
+    $void = ['br','img','hr'];
+    $attr = function (string $tag, string $name): string {
+        return preg_match('/\s' . $name . '\s*=\s*(?:"([^"]*)"|\'([^\']*)\')/i', $tag, $m) ? (string)(($m[1] ?? '') !== '' ? $m[1] : ($m[2] ?? '')) : '';
+    };
+    $q = function (string $v): string { return str_replace(['"', '<', '>'], ['&quot;', '&lt;', '&gt;'], $v); };
+    $out = preg_replace_callback('/<\/?[a-zA-Z](?:"[^"]*"|\'[^\']*\'|[^>"\'])*>|<|[^<]+/u', function ($mm) use ($allowed, $void, $attr, $q) {
+        $tok = $mm[0];
+        if ($tok === '<') return '&lt;';
+        if ($tok[0] !== '<') return $tok;
+        if (!preg_match('/^<(\/?)([a-zA-Z0-9]+)/', $tok, $m)) return '';
+        $close = $m[1] === '/'; $name = strtolower($m[2]);
+        if ($name === 'div') $name = 'p';
+        if (in_array($name, ['h1','h4','h5','h6'], true)) $name = 'h3';
+        if (!in_array($name, $allowed, true)) return '';
+        if ($close) return in_array($name, $void, true) ? '' : '</' . $name . '>';
+        if ($name === 'a') {
+            $href = str_replace('&amp;', '&', trim($attr($tok, 'href')));
+            if (!preg_match('#^(https://[^\s"\'<>]+|tel:[0-9+\-]+|mailto:[^\s"\'<>]+|[a-z0-9-]+\.html(?:[?\#][^\s"\'<>]*)?|\./)$#i', $href)) return '';   /* 허용하지 않는 주소면 링크만 풀고 글자는 남김 */
+            return '<a href="' . preg_replace('/&(?!amp;|quot;|lt;|gt;)/', '&amp;', $q($href)) . '"' . (preg_match('#^https:#i', $href) ? ' target="_blank" rel="noopener"' : '') . '>';
+        }
+        if ($name === 'img') {
+            $src = (string)preg_replace('#^https?://[^/]+/(?=uploads/)#i', '', (string)preg_replace('#^\./#', '', trim($attr($tok, 'src'))));
+            if (cleanPath($src) === '') return '';
+            return '<img src="' . $src . '" alt="' . $q(mb_substr($attr($tok, 'alt'), 0, 150)) . '" loading="lazy">';
+        }
+        return '<' . $name . '>';
+    }, $s);
+    $out = trim((string)$out);
+    return mb_strlen($out) > $max ? '' : $out;   /* 너무 길면 중간에서 자르지 않고 비움 (관리자 화면이 먼저 막음) */
+}
 function cleanItem(array $x, array $strFields, int $long = 3000): array {
     $o = [];
     foreach ($strFields as $k) if (isset($x[$k])) $o[$k] = cleanStr($x[$k], in_array($k, ['body', 'comment', 'desc'], true) ? $long : 300);
@@ -215,9 +251,12 @@ function sanitizeContent(array $c): array {
             if ($title === '') continue;
             $id = (string)($n['id'] ?? '');
             if (!preg_match('/^[a-zA-Z0-9_-]{1,40}$/', $id)) $id = 'n-' . bin2hex(random_bytes(4));
-            $out['notices'][] = ['id' => $id, 'label' => (($n['label'] ?? '') === '공지') ? '공지' : '안내', 'title' => $title,
-                'date' => cleanStr($n['date'] ?? '', 20), 'body' => cleanStr($n['body'] ?? '', 5000),
+            $isHtml = ($n['format'] ?? '') === 'html';   /* 2026-12-23 편집기로 쓴 글 */
+            $row = ['id' => $id, 'label' => (($n['label'] ?? '') === '공지') ? '공지' : '안내', 'title' => $title,
+                'date' => cleanStr($n['date'] ?? '', 20), 'body' => $isHtml ? cleanHtml($n['body'] ?? '') : cleanStr($n['body'] ?? '', 5000),
                 'pinned' => ($n['pinned'] ?? false) === true, 'visible' => ($n['visible'] ?? true) !== false];
+            if ($isHtml) { $row['format'] = 'html'; $row['desc'] = cleanStr(preg_replace('/\s+/u', ' ', (string)($n['desc'] ?? '')), 160); }
+            $out['notices'][] = $row;
         }
     }
     return $out;

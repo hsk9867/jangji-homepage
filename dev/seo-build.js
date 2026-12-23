@@ -104,7 +104,9 @@ const BODY = {
   'services.html': () => '<h1>서비스 안내</h1><p>' + esc(META['services.html'][1]) + '</p><h2>안내 글</h2><ul>' + GUIDES.map(guideLi).join('') + '</ul>',
   'contact.html': () => '<h1>무료 상담 신청</h1><p>' + esc(META['contact.html'][1]) + '</p>',
   /* 2026-12-18 SEO: ?id= 상세가 같은 제목으로 따로 수집되지 않게, 공지 본문을 목록 페이지에 바로 넣음 */
-  'notice.html': () => '<h1>배웅 공지사항</h1>' + notices.map((n) => '<h2>' + esc(n.title) + '</h2><p>' + esc(n.date || '') + '</p>' + String(n.body || n.content || '').split(/\n{2,}/).map((p) => plain(p)).filter(Boolean).map((p) => '<p>' + esc(p) + '</p>').join('')).join(''),
+  'notice.html': () => '<h1>배웅 공지사항</h1>' + notices.map((n) => n.format === 'html'   /* 2026-12-23 편집기로 쓴 글은 글 주소로 연결만 (본문은 post-<id>.html 에) */
+    ? '<h2><a href="post-' + n.id + '.html">' + esc(n.title) + '</a></h2><p>' + esc(n.date || '') + '</p>' + (n.desc ? '<p>' + esc(n.desc) + '</p>' : '')
+    : '<h2>' + esc(n.title) + '</h2><p>' + esc(n.date || '') + '</p>' + String(n.body || n.content || '').split(/\n{2,}/).map((p) => plain(p)).filter(Boolean).map((p) => '<p>' + esc(p) + '</p>').join('')).join(''),
   'privacy.html': () => '<h1>개인정보 처리방침</h1>'
 };
 
@@ -315,5 +317,5 @@ fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), '<?xml version="1.0" encoding="
 /* 검색·AI 크롤러 허용 (네이버 Yeti, 다음, 구글·빙, 챗GPT·클로드·퍼플렉시티 등) — 관리자만 막음 */
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), 'User-agent: *\nDisallow: /admin\nDisallow: /admin.html\n\n' +
   ['Yeti', 'Daum', 'Googlebot', 'Google-Extended', 'Bingbot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User']
-    .map((b) => 'User-agent: ' + b + '\nAllow: /\nDisallow: /admin\nDisallow: /admin.html\n').join('\n') + '\nSitemap: ' + SITE + 'sitemap.xml\n');
+    .map((b) => 'User-agent: ' + b + '\nAllow: /\nDisallow: /admin\nDisallow: /admin.html\n').join('\n') + '\nSitemap: ' + SITE + 'sitemap.xml\nSitemap: ' + SITE + 'sitemap-posts.xml\n');   /* sitemap-posts.xml: 관리자 편집기로 쓴 글 (sitemap-posts.php) */
 console.log('html ' + changed + '개, 시설 페이지 ' + facilities.length + '개, sitemap 주소 ' + urls.length + '개, llms.txt ' + L.length + '줄');

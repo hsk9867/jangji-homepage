@@ -15,6 +15,41 @@ const CJS = path.join(ROOT, 'data', 'content.js');
 const sessions = new Set();
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8', '.ico': 'image/x-icon' };
 
+/* 본문 정리 규칙은 사이트와 같은 것(js/defaults.js 의 RICH)을 그대로 씀 */
+const RICH = (() => { const w = {}; require('vm').runInNewContext(fs.readFileSync(path.join(ROOT, 'js', 'defaults.js'), 'utf8'), { window: w }); return w.RICH; })();
+const SITE = 'https://baewoong.co.kr/';
+const h = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
+/* post.php 흉내: notice.html 을 틀로 써서 글 한 편의 제목·설명·주소·본문을 끼워 넣음 */
+function postPage(id) {
+  const c = readJson(CJSON, {}), n = (c.notices || []).find((x) => x && x.id === id && x.visible !== false && String(x.title || '').trim());
+  if (!n) return { code: 404, body: '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>글을 찾을 수 없습니다 | 배웅</title><p>글을 찾을 수 없습니다. <a href="notice.html">공지사항 목록으로</a></p>' };
+  if (n.format !== 'html') return { code: 302, location: 'notice.html?id=' + encodeURIComponent(id) };
+  let t = fs.readFileSync(path.join(ROOT, 'notice.html'), 'utf8');
+  const title = n.title.trim(), body = n.body || '', date = /^\d{4}-\d{2}-\d{2}$/.test(n.date || '') ? n.date : '';
+  const desc = (n.desc || '').trim() || RICH.text(body).slice(0, 150) || title, url = SITE + 'post-' + id + '.html', im = RICH.firstImage(body), image = im ? SITE + im : '', full = title + ' | 배웅';
+  const swap = (re, to) => { t = t.replace(re, () => to); };
+  swap(/<title>[\s\S]*?<\/title>/, '<title>' + h(full) + '</title>');
+  swap(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + h(desc) + '">');
+  swap(/<meta property="og:type" content="[^"]*">/, '<meta property="og:type" content="article">');
+  swap(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + h(full) + '">');
+  swap(/<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + h(desc) + '">');
+  swap(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="' + h(url) + '">');
+  swap(/<meta property="og:url" content="[^"]*">/, '<meta property="og:url" content="' + h(url) + '">');
+  if (image) { swap(/<meta property="og:image" content="[^"]*">/, '<meta property="og:image" content="' + h(image) + '">'); swap(/\s*<meta property="og:image:width" content="[^"]*">/, ''); swap(/\s*<meta property="og:image:height" content="[^"]*">/, ''); }
+  const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: title, description: desc, mainEntityOfPage: url, inLanguage: 'ko', author: { '@type': 'Organization', name: '배웅', url: SITE }, publisher: { '@type': 'Organization', name: '배웅', url: SITE } };
+  if (date) ld.datePublished = date; if (image) ld.image = image;
+  swap(/<\/head>/, '<script>window.NOTICE_ID=' + JSON.stringify(id) + ';</script>\n<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003C').replace(/>/g, '\\u003E').replace(/&/g, '\\u0026') + '</script>\n</head>');
+  const art = '<article><p><a href="notice.html">공지사항</a></p><h1>' + h(title) + '</h1>' + (date ? '<p><time datetime="' + date + '">' + date.replace(/-/g, '.') + '</time></p>' : '') + body + '</article>';
+  const before = t; swap(/(?<=<\/nav>)<h1>[\s\S]*?(?=<p>상담 전화)/, art);
+  if (t === before) swap(/<main id="app">/, '<main id="app"><div class="seo-fallback">' + art + '</div>');
+  return { code: 200, body: t };
+}
+function postSitemap() {
+  const rows = (readJson(CJSON, {}).notices || []).filter((n) => n && n.format === 'html' && n.visible !== false && /^[A-Za-z0-9_-]{1,40}$/.test(n.id || '') && String(n.title || '').trim())
+    .map((n) => '  <url><loc>' + SITE + 'post-' + n.id + '.html</loc>' + (/^\d{4}-\d{2}-\d{2}$/.test(n.date || '') ? '<lastmod>' + n.date + '</lastmod>' : '') + '</url>');
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows.join('\n') + (rows.length ? '\n' : '') + '</urlset>\n';
+}
+
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return d; } };
 const writeJson = (f, v) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(v, null, 2) + '\n'); };
 const hash = (pw, salt) => crypto.createHash('sha256').update(salt + pw).digest('hex');
@@ -31,7 +66,14 @@ async function api(req, res, action) {
   const logged = sessions.has(cookie(req)) || !!process.env.DEV_AUTOLOGIN;   /* DEV_AUTOLOGIN=1: 화면 확인용 자동 로그인 */
   const login = () => { const id = crypto.randomBytes(16).toString('hex'); sessions.add(id); return { 'Set-Cookie': 'JANGJIDEV=' + id + '; Path=/; HttpOnly; SameSite=Lax' }; };
   const auth = readJson(AUTH, null);
-  const b = req.method === 'POST' ? await body(req) : {};
+  /* 사진은 admin.js 가 파일(multipart 'file' 필드)로 보냄 → 본문을 글자로 바꾸지 않고 그대로 읽음 (2026-12-23) */
+  let upFile = null;
+  if (action === 'upload' && req.method === 'POST') {
+    const buf = await new Promise((ok) => { const a = []; req.on('data', (c) => a.push(c)); req.on('end', () => ok(Buffer.concat(a))); });
+    const head = buf.indexOf('\r\n\r\n'), bd = /boundary=(.+)$/.exec(req.headers['content-type'] || '');
+    if (head > 0 && bd) { const end = buf.lastIndexOf('\r\n--' + bd[1]); const ct = /Content-Type: image\/(jpeg|png|webp)/i.exec(buf.slice(0, head).toString('latin1')); if (ct && end > head) upFile = { type: ct[1].toLowerCase(), data: buf.slice(head + 4, end) }; }
+  }
+  const b = req.method === 'POST' && action !== 'upload' ? await body(req) : {};
   switch (action) {
     case 'blog': {   /* admin/api.php 의 블로그 RSS 최신 글 흉내 (캐시 없음) */
       const xml = await fetch('https://rss.blog.naver.com/baewoong0816.xml').then((r) => r.text()).catch(() => '');
@@ -79,7 +121,7 @@ async function api(req, res, action) {
     }
     case 'upload': {
       if (!logged) return fail('auth');
-      const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(b.data || ''));
+      const m = upFile ? [0, upFile.type, upFile.data.toString('base64')] : null;
       if (!m) return fail('bad_image', 'JPG, PNG, WebP 사진만 올릴 수 있습니다.');
       const ext = { jpeg: 'jpg', png: 'png', webp: 'webp' }[m[1]];
       const sub = new Date().toISOString().slice(0, 7).replace('-', '');
@@ -93,6 +135,12 @@ async function api(req, res, action) {
       if (!logged) return fail('auth');
       const c = b.content; if (!c || typeof c !== 'object') return fail('bad_config');
       const keep = {}; ['site', 'types', 'facilities', 'reviews', 'faqs', 'articles'].forEach((k) => { if (c[k] !== undefined) keep[k] = c[k]; });
+      /* 2026-12-23 공지사항 (admin/api.php 의 sanitizeContent 흉내: 편집기 글은 허용한 꾸밈만 남김) */
+      if (Array.isArray(c.notices)) keep.notices = c.notices.filter((n) => n && String(n.title || '').trim()).map((n) => {
+        const html = n.format === 'html', o = { id: String(n.id), label: n.label === '공지' ? '공지' : '안내', title: String(n.title).trim(), date: String(n.date || ''), body: html ? RICH.clean(n.body) : String(n.body || ''), pinned: n.pinned === true, visible: n.visible !== false };
+        if (html) { o.format = 'html'; o.desc = String(n.desc || '').replace(/\s+/g, ' ').trim().slice(0, 160); }
+        return o;
+      });
       keep.savedAt = new Date().toISOString();
       const json = JSON.stringify(keep, null, 2).replace(/</g, '\\u003C').replace(/>/g, '\\u003E').replace(/&/g, '\\u0026');
       fs.writeFileSync(CJSON, json + '\n'); fs.writeFileSync(CJS, 'window.SITE_CONTENT = ' + json + ';\n');
@@ -124,6 +172,12 @@ http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.pathname === '/admin/stats.php') return stats(req, res, u);
   if (u.pathname === '/admin/api.php') return api(req, res, u.searchParams.get('action') || '');
+  { /* .htaccess 의 주소 연결 흉내 (2026-12-23) */
+    const pm = /^\/post-([A-Za-z0-9_-]+)\.html$/.exec(u.pathname);
+    if (pm) { const o = postPage(pm[1]); if (o.code === 302) { res.writeHead(302, { Location: o.location }); return res.end(); } res.writeHead(o.code, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(o.body); }
+    if (u.pathname === '/sitemap-posts.xml') { res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8' }); return res.end(postSitemap()); }
+    if (/\.php$/.test(u.pathname)) { res.writeHead(404); return res.end('PHP 파일은 개발 서버에서 실행되지 않습니다'); }
+  }
   let p = decodeURIComponent(u.pathname);
   if (p.endsWith('/')) p += 'index.html';
   const file = path.join(ROOT, p);

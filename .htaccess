@@ -5,6 +5,9 @@ RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteCond %{HTTPS} !=on [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^(.*)$ https://baewoong.co.kr/$1 [R=301,L]
+# 2026-12-23 공지사항 글 편집기: 글마다 주소(post-<id>.html)와 글 주소 목록(sitemap-posts.xml)을 PHP 가 만들어 줌
+RewriteRule ^post-([A-Za-z0-9_-]+)\.html$ post.php?id=$1 [L]
+RewriteRule ^sitemap-posts\.xml$ sitemap-posts.php [L]
 </IfModule>
 
 # 2026-12-18 SEO 점검 반영: 보안 헤더와 캐시 (모듈이 없으면 건너뜀)

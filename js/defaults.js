@@ -248,3 +248,50 @@ window.FAC_POINTS_DEFAULT = {
   nakwonuijeongbu: [['의정부와 맞닿아 있어 의정부·포천에서 가깝습니다', '계단식 묘역 사이로 차량 진입로가 나 있습니다', '주차장(약 150대)과 유족대기실이 있습니다'],
     ['분양 가격이 공개되어 있지 않아 상담 때 확인해야 합니다', '계단식 묘역이라 자리까지의 경사를 직접 걸어 보세요', '석물 비용과 관리비 포함 여부를 확인하세요']]
 };
+
+/* 2026-12-23 공지사항 글 편집기: 본문 HTML 에서 허용한 꾸밈만 남깁니다.
+   관리자 화면(admin.js)과 사이트(pages.js)가 같이 씁니다. admin/api.php 의 cleanHtml() 과 같은 규칙으로 맞춰 둘 것.
+   - 남기는 것: 문단·줄바꿈·소제목(h2,h3)·굵게·기울임·밑줄·목록·인용·구분선·링크·사진
+   - 사진은 관리자에서 올린 파일(uploads/…)만, 링크는 https·tel·mailto·사이트 안 페이지만 */
+window.RICH = (function () {
+  var TAGS = { p: 1, br: 1, h2: 1, h3: 1, b: 1, strong: 1, i: 1, em: 1, u: 1, ul: 1, ol: 1, li: 1, blockquote: 1, a: 1, img: 1, hr: 1 };
+  var VOID = { br: 1, img: 1, hr: 1 };
+  var IMG_OK = /^(uploads\/\d{6}\/[a-f0-9]{16,40}\.(jpg|png|webp)|img\/(?:(?:fac|rev|art)\/)?[a-z0-9_.-]+\.(svg|png|jpg|webp))$/;
+  var HREF_OK = /^(https:\/\/[^\s"'<>]+|tel:[0-9+\-]+|mailto:[^\s"'<>]+|[a-z0-9-]+\.html(?:[?#][^\s"'<>]*)?|\.\/)$/i;
+  function attr(tag, name) {
+    var m = new RegExp('\\s' + name + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\')', 'i').exec(tag);
+    return m ? (m[1] != null ? m[1] : m[2]) : '';
+  }
+  function q(s) { return String(s).replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function clean(html) {
+    var s = String(html == null ? '' : html).replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<(script|style|iframe|object|svg|math|template|noscript|title|textarea|select|head)\b[\s\S]*?<\/\1\s*>/gi, '');
+    return s.replace(/<\/?[a-zA-Z](?:"[^"]*"|'[^']*'|[^>"'])*>|<|[^<]+/g, function (tok) {
+      if (tok === '<') return '&lt;';
+      if (tok.charAt(0) !== '<') return tok;
+      var m = /^<(\/?)([a-zA-Z0-9]+)/.exec(tok), close = m[1] === '/', name = m[2].toLowerCase();
+      if (name === 'div') name = 'p';
+      if (name === 'h1' || name === 'h4' || name === 'h5' || name === 'h6') name = 'h3';
+      if (!TAGS[name]) return '';
+      if (close) return VOID[name] ? '' : '</' + name + '>';
+      if (name === 'a') {
+        var href = attr(tok, 'href').trim().replace(/&amp;/g, '&');
+        if (!HREF_OK.test(href)) return '';   /* 허용하지 않는 주소면 링크만 풀고 글자는 남김 */
+        return '<a href="' + q(href).replace(/&(?!amp;|quot;|lt;|gt;)/g, '&amp;') + '"' + (/^https:/i.test(href) ? ' target="_blank" rel="noopener"' : '') + '>';
+      }
+      if (name === 'img') {
+        var src = attr(tok, 'src').trim().replace(/^\.\//, '').replace(/^https?:\/\/[^\/]+\/(?=uploads\/)/i, '');
+        if (!IMG_OK.test(src)) return '';
+        return '<img src="' + src + '" alt="' + q(attr(tok, 'alt').slice(0, 150)) + '" loading="lazy">';
+      }
+      return '<' + name + '>';
+    });
+  }
+  /* 꾸밈을 뺀 글자만 (검색 설명·요약용) */
+  function text(html) {
+    return clean(html).replace(/<\/(p|h2|h3|li|blockquote)>|<br>/g, ' ').replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+  }
+  function firstImage(html) { var m = /<img src="([^"]+)"/.exec(clean(html)); return m ? m[1] : ''; }
+  return { clean: clean, text: text, firstImage: firstImage };
+})();

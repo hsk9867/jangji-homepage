@@ -158,21 +158,23 @@
   function noticeHead(more) {
     return head('공지사항', '배웅의 새로운 소식과 안내입니다.', more ? '<a class="more" href="notice.html">전체 보기 ›</a>' : '');
   }
+  /* 2026-12-23 편집기로 쓴 글(format:'html')은 글마다 주소가 따로 있음: post-<id>.html (서버 post.php 가 만듦) */
+  function noticeUrl(n) { return n.format === 'html' ? 'post-' + encodeURIComponent(n.id) + '.html' : 'notice.html?id=' + encodeURIComponent(n.id); }
   function noticeList(list) {
     return '<ul class="nt-list">' + list.map(function (n) {
-      return '<li><a href="notice.html?id=' + encodeURIComponent(n.id) + '"><span class="nt-lab' + (n.label === '공지' ? ' on' : '') + '">' + esc(n.label || '안내') + '</span>' +
+      return '<li><a href="' + noticeUrl(n) + '"><span class="nt-lab' + (n.label === '공지' ? ' on' : '') + '">' + esc(n.label || '안내') + '</span>' +
         '<b>' + esc(n.title) + '</b><time>' + esc(String(n.date || '').replace(/-/g, '.')) + '</time><i class="nt-arr" aria-hidden="true">→</i></a></li>';
     }).join('') + '</ul>';
   }
   P.notice = function (el) {
-    var id = U.qs('id'), list = visibleNotices();
+    var id = U.qs('id') || window.NOTICE_ID || '', list = visibleNotices();
     if (id) {
       var n = list.filter(function (x) { return x.id === id; })[0];
       if (!n) { el.innerHTML = '<div class="wrap sec"><div class="empty">공지를 찾을 수 없습니다. <a href="notice.html"><b>공지사항 목록</b></a></div></div>'; return; }
       setTitle(n.title);
       el.innerHTML = '<section class="sec notice-sec"><div class="wrap"><a class="back-link" href="notice.html">‹ 공지사항 목록</a>' +
         '<article class="nt-view"><span class="nt-lab' + (n.label === '공지' ? ' on' : '') + '">' + esc(n.label || '안내') + '</span><h1>' + esc(n.title) + '</h1><time>' + esc(String(n.date || '').replace(/-/g, '.')) + '</time>' +
-        '<div class="nt-body">' + U.rich(n.body) + '</div></article>' +
+        (n.format === 'html' ? '<div class="nt-body rt">' + window.RICH.clean(n.body) + '</div>' : '<div class="nt-body">' + U.rich(n.body) + '</div>') + '</article>' +
         '<a class="btn btn-line btn-block mt24" href="notice.html">목록으로</a></div></section>';
       return;
     }

@@ -441,33 +441,176 @@
   function renderNotices() {
     var c = state.content;
     var list = c.notices.slice().sort(function (a, b) { return (!!b.pinned - !!a.pinned) || String(b.date).localeCompare(String(a.date)); });
-    view.innerHTML = '<h2>공지사항</h2><p class="help">홈페이지 맨 아래와 공지사항 페이지에 보입니다. "맨 위 고정"을 켜면 날짜와 관계없이 맨 위에 나옵니다. 메인에는 최근 3개까지 보입니다.</p>' +
-      '<div class="bar"><span style="flex:1"></span><button class="btn pri" id="nt-add">＋ 공지 작성</button></div>' +
+    view.innerHTML = '<h2>공지사항</h2><p class="help">공지와 안내·정보 글을 씁니다. 홈페이지 맨 아래와 공지사항 페이지에 보이고, 글마다 주소가 따로 생겨 검색에도 잡힙니다. "맨 위 고정"을 켜면 날짜와 관계없이 맨 위에 나옵니다. 메인에는 최근 3개까지 보입니다.</p>' +
+      '<div class="bar"><span style="flex:1"></span><button class="btn pri" id="nt-add">＋ 글 작성</button></div>' +
       '<div class="list">' + (list.length ? list.map(function (n) {
         return '<div class="item"><div class="tx"><b>' + esc(n.title || '(제목 없음)') + '</b><small><span class="lb">' + esc(n.label || '안내') + '</span>' + (n.pinned ? '<span class="lb star">맨 위 고정</span>' : '') + (n.visible === false ? '<span class="lb hide">숨김</span>' : '') +
-          esc(n.date || '') + '</small></div><button class="btn sm" data-edit="' + esc(n.id) + '">수정</button></div>';
-      }).join('') : '<div class="empty">등록된 공지가 없습니다. "＋ 공지 작성"을 눌러 주세요.</div>') + '</div>';
+          esc(n.date || '') + '</small></div>' + (n.format === 'html' && n.visible !== false ? '<a class="btn sm" href="post-' + esc(n.id) + '.html" target="_blank" rel="noopener">보기</a>' : '') + '<button class="btn sm" data-edit="' + esc(n.id) + '">수정</button></div>';
+      }).join('') : '<div class="empty">등록된 글이 없습니다. "＋ 글 작성"을 눌러 주세요.</div>') + '</div>';
     $('nt-add').onclick = function () { editNotice(null); };
     view.querySelectorAll('[data-edit]').forEach(function (b) { b.onclick = function () { editNotice(b.dataset.edit); }; });
   }
+  /* 2026-12-23 공지사항 글 편집기 (블로그처럼 소제목·굵게·목록·링크·사진을 넣어 씀)
+     - 저장 형식: n.format = 'html', n.body = 허용한 꾸밈만 남긴 HTML (window.RICH.clean — js/defaults.js)
+     - 예전 공지(줄글)는 열 때 문단으로 바꿔서 보여 주고, 저장하면 새 형식이 됨 */
+  function plainToHtml(s) {
+    return String(s || '').split(/\n{2,}/).map(function (p) { return p.trim(); }).filter(Boolean).map(function (p) {
+      return '<p>' + esc(p).replace(/\*\*([\s\S]+?)\*\*/g, '<b>$1</b>').replace(/__([\s\S]+?)__/g, '<u>$1</u>').replace(/==|\^\^/g, '').replace(/\n/g, '<br>') + '</p>';
+    }).join('');
+  }
+  function richEditor(host, html) {
+    var R = window.RICH;
+    host.innerHTML =
+      '<div class="ed-bar">' +
+      [['h2', '소제목'], ['h3', '작은 제목'], ['p', '본문'], ['bold', '<b>굵게</b>'], ['ul', '• 목록'], ['ol', '1. 목록'], ['quote', '인용'], ['link', '링크'], ['img', '사진'], ['hr', '구분선'], ['clear', '꾸밈 지우기']]
+        .map(function (b) { return '<button type="button" data-cmd="' + b[0] + '">' + b[1] + '</button>'; }).join('') +
+      '</div><div class="ed-sub hidden"></div><div class="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="내용"></div>' +
+      '<input type="file" accept="image/*" multiple hidden><div class="prog"></div>';
+    var ed = host.querySelector('.ed'), sub = host.querySelector('.ed-sub'), file = host.querySelector('input[type=file]'), prog = host.querySelector('.prog'), saved = null;
+    ed.innerHTML = R.clean(html) || '<p><br></p>';
+    try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { /* 지원하지 않는 브라우저는 그대로 */ }
+
+    /* 버튼이나 입력 칸을 눌러도 글에서 고른 자리를 잃지 않게 기억해 둠 */
+    function onSel() {
+      if (!document.body.contains(ed)) { document.removeEventListener('selectionchange', onSel); return; }
+      var s = window.getSelection();
+      if (s.rangeCount && ed.contains(s.anchorNode)) saved = s.getRangeAt(0).cloneRange();
+    }
+    document.addEventListener('selectionchange', onSel);
+    function back() {
+      ed.focus();
+      var s = window.getSelection(); s.removeAllRanges();
+      if (saved) s.addRange(saved); else { var r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); s.addRange(r); }
+    }
+    function cmd(name, arg) { document.execCommand(name, false, arg == null ? null : arg); }
+    function block() {   /* 지금 커서가 있는 문단의 종류 */
+      var s = window.getSelection(), n = s.rangeCount ? s.anchorNode : null;
+      while (n && n !== ed) { if (n.nodeType === 1 && /^(H2|H3|P|BLOCKQUOTE|LI)$/.test(n.nodeName)) return n.nodeName; n = n.parentNode; }
+      return '';
+    }
+    function closeSub() { sub.classList.add('hidden'); sub.innerHTML = ''; ed.querySelectorAll('img.sel').forEach(function (i) { i.classList.remove('sel'); }); }
+    function linkBox() {
+      var s = window.getSelection(), a = s.rangeCount ? s.anchorNode : null;
+      while (a && a !== ed && a.nodeName !== 'A') a = a.parentNode;
+      var cur = a && a !== ed ? a.getAttribute('href') || '' : '';
+      sub.innerHTML = '<input type="url" placeholder="https:// 로 시작하는 주소 또는 facilities.html 같은 사이트 안 페이지" value="' + esc(cur) + '">' +
+        '<button type="button" class="btn sm pri" data-ok>링크 넣기</button>' + (cur ? '<button type="button" class="btn sm" data-un>링크 지우기</button>' : '') + '<button type="button" class="btn sm" data-x>닫기</button>';
+      sub.classList.remove('hidden');
+      var inp = sub.querySelector('input'); inp.focus();
+      function apply() {
+        var u = inp.value.trim();
+        if (/^http:\/\//i.test(u)) u = 'https://' + u.slice(7);
+        else if (u && !/^(https:\/\/|tel:|mailto:)/i.test(u) && !/^[a-z0-9-]+\.html/i.test(u) && /^[\w-]+(\.[\w-]+)+/.test(u)) u = 'https://' + u;
+        if (!u || R.clean('<a href="' + u.replace(/"/g, '') + '">x</a>').indexOf('href=') < 0) { toast('주소를 확인해 주세요. https:// 로 시작해야 합니다.', true); return; }
+        back();
+        if (window.getSelection().isCollapsed) cmd('insertHTML', '<a href="' + esc(u) + '">' + esc(u) + '</a>'); else cmd('createLink', u);
+        closeSub();
+      }
+      sub.querySelector('[data-ok]').onclick = apply;
+      inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); apply(); } };
+      var un = sub.querySelector('[data-un]'); if (un) un.onclick = function () { back(); if (a && a !== ed) { var r = document.createRange(); r.selectNodeContents(a); var s2 = window.getSelection(); s2.removeAllRanges(); s2.addRange(r); } cmd('unlink'); closeSub(); };
+      sub.querySelector('[data-x]').onclick = function () { closeSub(); back(); };
+    }
+    function imgBox(img) {
+      closeSub(); img.classList.add('sel');
+      sub.innerHTML = '<input type="text" maxlength="150" placeholder="사진 설명 (예: 양주 하늘소풍 수목장 전경) — 검색에 쓰입니다" value="' + esc(img.getAttribute('alt') || '') + '">' +
+        '<button type="button" class="btn sm del" data-rm>사진 삭제</button><button type="button" class="btn sm" data-x>닫기</button>';
+      sub.classList.remove('hidden');
+      var inp = sub.querySelector('input');
+      inp.oninput = function () { img.setAttribute('alt', inp.value); };
+      inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); closeSub(); } };
+      sub.querySelector('[data-rm]').onclick = function () { var p = img.parentNode; img.remove(); if (p && p !== ed && !p.textContent.trim() && !p.querySelector('img')) p.remove(); closeSub(); };
+      sub.querySelector('[data-x]').onclick = closeSub;
+    }
+    function addImages(files) {
+      if (!files || !files.length) return;
+      uploadFiles(files, { max: 1600, onProgress: function (n, t) { prog.textContent = '사진 올리는 중… (' + n + '/' + t + ')'; } })
+        .then(function (paths) {
+          prog.textContent = ''; back();
+          cmd('insertHTML', paths.map(function (p) { return '<p><img src="' + esc(p) + '" alt=""></p>'; }).join('') + '<p><br></p>');
+          toast('사진을 넣었습니다. 사진을 누르면 설명을 적을 수 있습니다.');
+        })
+        .catch(function (e) { prog.textContent = ''; toast(e.message, true); });
+    }
+    host.querySelector('.ed-bar').addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
+    host.querySelector('.ed-bar').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var c = b.dataset.cmd;
+      if (c === 'link') { if (!sub.classList.contains('hidden') && sub.querySelector('input[type=url]')) { closeSub(); back(); } else { closeSub(); linkBox(); } return; }
+      if (c === 'img') { file.value = ''; file.click(); return; }
+      closeSub(); back();
+      if (c === 'h2' || c === 'h3') cmd('formatBlock', block() === c.toUpperCase() ? 'p' : c);
+      else if (c === 'p') cmd('formatBlock', 'p');
+      else if (c === 'quote') cmd('formatBlock', block() === 'BLOCKQUOTE' ? 'p' : 'blockquote');
+      else if (c === 'bold') cmd('bold');
+      else if (c === 'ul') cmd('insertUnorderedList');
+      else if (c === 'ol') cmd('insertOrderedList');
+      else if (c === 'hr') cmd('insertHTML', '<hr><p><br></p>');
+      else if (c === 'clear') { cmd('removeFormat'); cmd('unlink'); cmd('formatBlock', 'p'); }
+    });
+    file.onchange = function () { addImages(file.files); };
+    ed.addEventListener('click', function (e) { if (e.target.nodeName === 'IMG') imgBox(e.target); else if (sub.querySelector('[data-rm]')) closeSub(); });
+    /* 붙여넣기: 다른 곳의 글꼴·색·바깥 사진은 빼고 글과 기본 꾸밈만 넣음 */
+    ed.addEventListener('paste', function (e) {
+      var cd = e.clipboardData; if (!cd) return;
+      var imgs = [].filter.call(cd.files || [], function (f) { return /^image\//.test(f.type); });
+      var h = cd.getData('text/html'), t = cd.getData('text/plain');
+      e.preventDefault();
+      if (imgs.length && !h && !t) { addImages(imgs); return; }
+      if (h) {
+        var c = R.clean(h.replace(/<\/?(html|body|meta|link)[^>]*>/gi, ''));
+        if (/<img/i.test(h) && !/<img/.test(c)) toast('다른 곳의 사진은 함께 붙지 않습니다. "사진" 버튼으로 올려 주세요.');
+        cmd('insertHTML', c);
+      } else if (t) {
+        cmd('insertHTML', t.split(/\n{2,}/).map(function (p) { return p.trim(); }).filter(Boolean).map(function (p) { return (/\n/.test(t) ? '<p>' : '') + esc(p).replace(/\n/g, '<br>') + (/\n/.test(t) ? '</p>' : ''); }).join(''));
+      }
+    });
+    return {
+      html: function () {
+        /* 문단 안에 목록이 들어가는 식의 어긋난 구조는 브라우저가 한 번 바로잡게 함 */
+        var fix = document.createElement('div'); fix.innerHTML = R.clean(ed.innerHTML);
+        var c = R.clean(fix.innerHTML).replace(/<p>(\s|&nbsp;|<br>)*<\/p>/g, '').replace(/<(h2|h3|li|blockquote|b|strong|u|i|em|a)>(\s|&nbsp;|<br>)*<\/\1>/g, '');
+        return R.text(c) || /<img/.test(c) ? c : '';
+      }
+    };
+  }
   function editNotice(id) {
-    var c = state.content;
+    var c = state.content, R = window.RICH;
     var orig = id ? c.notices.filter(function (n) { return n.id === id; })[0] : null;
     var today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    var n = orig ? clone(orig) : { id: uid('n'), label: '안내', title: '', date: today, body: '', pinned: false, visible: true };
+    var n = orig ? clone(orig) : { id: uid('n'), label: '안내', title: '', date: today, body: '', format: 'html', desc: '', pinned: false, visible: true };
+    var startHtml = n.format === 'html' ? n.body : plainToHtml(n.body), editor;
     var html =
       '<div class="row2"><div class="f"><label>구분</label><select name="label">' + ['공지', '안내'].map(function (x) { return '<option' + (x === n.label ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
       '<div class="f"><label>날짜</label><input type="date" name="date" value="' + esc(n.date) + '"></div></div>' +
-      '<div class="f"><label>제목 *</label><input type="text" name="title" maxlength="80" value="' + esc(n.title) + '" placeholder="예: 추석 연휴 상담 안내"></div>' +
-      '<div class="f"><label>내용</label><textarea name="body" style="min-height:200px" placeholder="줄을 바꾸면 그대로 줄이 바뀌어 보입니다.">' + esc(n.body) + '</textarea></div>' +
+      '<div class="f"><label>제목 *</label><input type="text" name="title" maxlength="80" value="' + esc(n.title) + '" placeholder="예: 수목장 비용, 무엇이 포함되어 있나요?"><small>검색 결과에 이 제목이 그대로 보입니다. 찾는 분이 검색할 만한 말을 넣어 주세요.</small></div>' +
+      '<div class="f"><label>내용</label><div class="ed-wrap" id="nt-ed"></div><small>글을 고른 뒤 위 버튼을 누르면 꾸며집니다. 사진을 누르면 사진 설명을 적을 수 있습니다.</small></div>' +
+      '<div class="f"><label>검색 결과에 보일 설명</label><textarea name="desc" maxlength="160" style="min-height:70px" placeholder="비워 두면 글의 첫 부분이 자동으로 들어갑니다. (160자까지)">' + esc(n.desc || '') + '</textarea></div>' +
       '<label class="chk"><input type="checkbox" name="pinned"' + (n.pinned ? ' checked' : '') + '>맨 위 고정</label>' +
-      '<label class="chk"><input type="checkbox" name="visible"' + (n.visible !== false ? ' checked' : '') + '>홈페이지에 공개</label>';
-    openPanel(orig ? '공지 수정' : '공지 작성', html, function () {}, {
+      '<label class="chk"><input type="checkbox" name="visible"' + (n.visible !== false ? ' checked' : '') + '>홈페이지에 공개</label>' +
+      '<p class="help" style="margin-top:6px">"홈페이지에 공개"를 끄고 저장하면 임시 저장이 되어 관리자에게만 보입니다.</p>' +
+      '<button type="button" class="btn" id="nt-prev">미리보기</button>';
+    function read(p) {
+      n.label = val(p, 'label'); n.date = val(p, 'date'); n.title = val(p, 'title'); n.pinned = val(p, 'pinned'); n.visible = val(p, 'visible');
+      n.format = 'html'; n.body = editor.html(); n.desc = val(p, 'desc').replace(/\s+/g, ' ');
+      if (!n.title) { toast('제목을 입력해 주세요.', true); return false; }
+      if (n.body.length > 40000) { toast('글이 너무 깁니다. 두 개로 나눠 주세요.', true); return false; }
+      return true;
+    }
+    openPanel(orig ? '글 수정' : '글 작성', html, function (p) {
+      p.classList.add('wide');
+      editor = richEditor(p.querySelector('#nt-ed'), startHtml);
+      p.querySelector('#nt-prev').onclick = function () {
+        if (!read(p)) return;
+        var d = payload(); d.notices = c.notices.filter(function (x) { return x.id !== n.id; }); d.notices.unshift(Object.assign({}, n, { visible: true }));
+        try { localStorage.setItem('jangji_preview', JSON.stringify(d)); } catch (e) { toast('미리보기를 열 수 없습니다.', true); return; }
+        window.open('notice.html?id=' + encodeURIComponent(n.id) + '&preview=1', '_blank');
+      };
+    }, {
       okLabel: '저장하고 사이트에 반영',
       ok: function (close) {
         var p = document.querySelector('.panel');
-        n.label = val(p, 'label'); n.date = val(p, 'date'); n.title = val(p, 'title'); n.body = val(p, 'body'); n.pinned = val(p, 'pinned'); n.visible = val(p, 'visible');
-        if (!n.title) { toast('제목을 입력해 주세요.', true); return; }
+        if (!read(p)) return;
         var prev = clone(c.notices);
         if (orig) c.notices[c.notices.indexOf(orig)] = n; else c.notices.unshift(n);
         save().then(function (ok) { if (ok) { close(); renderNotices(); } else c.notices = prev; });
