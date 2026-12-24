@@ -429,6 +429,16 @@
   document.addEventListener('DOMContentLoaded', function () {
     var page = document.body.dataset.page;
     if (window.PAGES && window.PAGES[page]) window.PAGES[page](document.getElementById('app'));
+    /* 주소에 ?consult=1 이 있으면 상담신청 창을 띄운 채로 연다 (2026-12-24 고객 요청, 광고·문자 링크용).
+       예) /?consult=1  ·  /?consult=1&type=sumok  — consult 만 주소에서 지워, 창을 닫고 새로 고치면 다시 뜨지 않게 한다 */
+    try {
+      var cq = new URLSearchParams(location.search);
+      if (cq.get('consult') && page !== 'contact') {
+        cq.delete('consult'); var rest = cq.toString();
+        history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+        setTimeout(function () { openContact(rest ? '?' + rest : ''); }, 0);
+      }
+    } catch (e) {}
     layout();
     bindRails();
     bindApply();
